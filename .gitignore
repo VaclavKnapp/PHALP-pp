@@ -6,7 +6,7 @@ dist/
 .pytest_cache/
 outputs/
 work/
-data/
+/data/
 *.pkl
 *.pt
 *.pth
