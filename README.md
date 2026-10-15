@@ -1,0 +1,215 @@
+# PHALP++: Remembering Faces for Long-Range Human Tracking
+
+PHALP++ tracks every person in a video and keeps their identity when they leave and come back: across occlusions,
+camera cuts and minutes-long absences, as in films, TV series and other edited footage. It extends the 3-D tracker
+[PHALP](https://github.com/brjathu/PHALP) (Rajasegaran et al., CVPR 2022) with:
+
+1. **Face identity as an extra association cue.** Faces are detected inside each body box, assigned to a body only when
+   the geometry agrees, and embedded with AdaFace. Detections without a usable face still work.
+2. **A quality-aware memory per track.** Each identity stores its best faces (up to 30) and recent body-appearance
+   features (CLIP-ReID, up to 20). The memory is not overwritten when the person is out of view.
+3. **Shot-aware association.** Shots are found with TransNetV2. Within a shot, PHALP's 3-D appearance, pose and location
+   cost is used. At a cut, identities are matched by their memories, with a ratio test against the runner-up candidate.
+   Every frame, lost and retired identities can be re-identified, and young fragments can be merged back into an older
+   identity.
+4. **A learned memory reader.** A small attention model (about 90k parameters) reads a candidate's whole memory bank and
+   ranks the candidates that PHALP++'s rule admits at cuts and at re-identification.
+
+The pipeline runs online and frame by frame. The one exception is TransNetV2, which scores shot boundaries in a first
+pass over the frames.
+
+| stage | released configuration (`configs/phalppp.yaml`) |
+|---|---|
+| person detection | YOLO11x-seg @1024, score >= 0.3, containment NMS 0.8, boxes down to 24 x 48 px |
+| shot boundaries | TransNetV2, threshold 0.3 |
+| 3-D person | PHALP's HMAR (SMPL pose, camera, UV-texture appearance) and its pose / location predictors |
+| faces | InsightFace antelopev2 detection + landmarks, AdaFace IR-101 (WebFace12M) embeddings, head-zone gate 0.45, exclusive admission margin 0.15 |
+| body appearance in memory | CLIP-ReID ViT-B/16 (SIE + OLP, MSMT17) |
+| association | PHALP cost within a shot, memory matching at cuts (ratio margin 0.10), track-aware initialisation (IoU 0.5), memory reader in rank mode (p >= 0.30) |
+
+## Installation
+
+Tested with Python 3.10, PyTorch 2.8 (CUDA 12.8) on Linux with an NVIDIA GPU.
+
+```bash
+git clone <this repository> PHALPpp && cd PHALPpp
+python -m venv .venv && source .venv/bin/activate
+pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128   # pick your CUDA build
+pip install -r requirements.txt
+pip install -e .            # optional: makes `phalppp` importable from anywhere
+```
+
+`requirements.txt` pins the exact versions used for the paper results. Two dependencies are optional:
+- **detectron2**: only for `detector.name=vitdet_h` (PHALP's original detector).
+- **chumpy**: only for the one-time SMPL conversion below.
+
+Install commands for both are in the comments of `requirements.txt`.
+
+**PyTorch >= 2.6 note:** `torch.load` defaults to `weights_only=True`, which rejects some third-party checkpoints. The
+release handles this itself: PHALP's HMAR and pose-predictor checkpoints are loaded with `weights_only=False`, and
+`track.py` / `phalppp.run` set `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` for the Ultralytics checkpoint. You do not need to set
+anything. Only load checkpoints from the sources listed below.
+
+## Model weights
+
+All weights live in one folder, `$PHALPPP_CACHE` (default `~/.cache/phalppp`). None of them is stored in git.
+
+```bash
+python -m scripts.download_weights                      # downloads everything that is freely downloadable
+python -m scripts.download_weights --smpl /path/to/basicmodel_neutral_lbs_10_207_0_v1.1.0.pkl
+python -m scripts.download_weights --check              # what is still missing
+python -m scripts.download_weights --verify             # compare sha256 with the files used for the paper
+```
+
+(`python scripts/download_weights.py ...` works the same after `pip install -e .`.)
+
+| file(s) | source |
+|---|---|
+| PHALP / HMAR checkpoints and 3-D assets | PHALP's own download server (automatic) |
+| **SMPL neutral model** | **licence-gated**: register at <https://smpl.is.tue.mpg.de>, download "SMPL for Python" and pass the neutral `.pkl` with `--smpl`. It is converted once to a plain pickle; this step needs `chumpy`. |
+| YOLO11x-seg | Ultralytics GitHub release (automatic) |
+| InsightFace antelopev2 | InsightFace GitHub release (automatic) |
+| AdaFace IR-101 | Hugging Face `minchul/cvlface_adaface_ir101_webface12m` (automatic) |
+| CLIP ViT-B/16 | OpenAI (automatic) |
+| CLIP-ReID ViT-B/16 SIE+OLP MSMT17 | the CLIP-ReID authors' Google Drive (automatic with `gdown`; otherwise the script prints the link) |
+| **PHALP++ memory reader** `bank_attn.pt` + `appe_pca_clipreid.npz` | release assets of this repository: **the URLs in `scripts/download_weights.py` (`PHALPPP_ASSETS`) are placeholders until the weights are published** |
+
+`--from-local DIR [--link]` copies or symlinks files from an existing folder laid out like the cache instead of
+downloading them. TransNetV2 weights come with the `transnetv2-pytorch` package.
+
+## Usage
+
+```bash
+python track.py --video path/to/video.mp4
+```
+
+```bash
+python track.py --video path/to/frames/ --output out/ --render --device cuda:0
+python track.py --video clip.mp4 --config configs/phalppp.yaml video.end_frame=300 detector.imgsz=1280
+```
+
+- `--video` takes a video file (`.mp4 .avi .mov .mkv .webm .m4v`) or a folder of `.jpg` / `.png` frames, sorted by name.
+- `--config` defaults to the released model.
+- `--output` defaults to `outputs/<video name>`.
+- Trailing `key=value` arguments override any config field. The fields are listed in `configs/phalppp.yaml`,
+  `phalppp/tracker/config.py` and `phalppp/phalp/configs/base.py`.
+
+Python API:
+
+```python
+from phalppp.run import load_config, run_tracker
+from phalppp import export
+cfg = load_config("configs/phalppp.yaml", ["video.source=clip.mp4", "video.output_dir=out"])
+rows = export.load_tracks(run_tracker(cfg))     # [{"frame", "track_id", "x", "y", "w", "h", "conf", "shot_cut"}, ...]
+```
+
+### Outputs
+
+Written to the output folder:
+
+| file | content |
+|---|---|
+| `tracks.csv` | one row per observed box: `frame, track_id, x, y, w, h, conf, shot_cut` (0-based frame index, pixel box `[x, y, w, h]`) |
+| `tracks.json` | the same rows grouped per frame: `[{"frame", "shot_cut", "tracks": [{"id", "bbox_xywh", "conf"}]}]` |
+| `results/demo_<name>.pkl` | the full PHALP-format result (joblib), described below |
+| `tracks.mp4` | with `--render`: the frames with boxes and track ids drawn on them |
+| `_DEMO/<name>/img/` | the extracted frames; you can delete them |
+
+The `.pkl` maps every frame to a record with these fields:
+- `time`: frame index.
+- `shot`: 1 on the first frame of a new shot.
+- `tid`, `bbox`, `tracked_time`: every confirmed track, with the frames since it was last observed (`0` = observed in
+  this frame).
+- `tracked_ids`, `tracked_bbox`: the observed tracks only.
+- per-track lists `conf`, `smpl`, `camera`, `3d_joints`, `2d_joints`, `mask` (COCO RLE) and `extra_data`. `extra_data`
+  holds the face box, embedding and quality, and the CLIP-ReID memory feature `appe_mem`.
+
+Ids are positive integers and stay the same for a person across the whole video. When PHALP++ later recognises a young
+track as an older identity, the frames already written are relabelled before the file is saved.
+
+Speed depends on the number of people and faces in view. For reference, a 1138 x 640 TV clip with one or two people ran
+at about 2.8 frames per second on a shared NVIDIA RTX PRO 4000 (Blackwell). That figure includes the one-off
+TransNetV2 pass but not model loading.
+
+## Evaluation, training and baselines
+
+- **`eval/`** covers benchmark evaluation. It holds:
+  - dataset preparation for Hannah, TBBT/VPCD, MovieNet/Titanic, PoseTrack18/21, DanceTrack, SportsMOT, MOT17/20,
+    PersonPath22, CHIRLA and AVA;
+  - the paper's splits (`eval/splits.json`: `train_v2`, `val_v2`, `bench_paper`, `bench_titanic80`, `bench_pt21`);
+  - a multi-GPU benchmark runner (`python -m eval.run_benchmark`);
+  - the metrics: strict GT-only IDF1, HOTA/AssA/IDF1 through TrackEval, and long-range metrics (re-entry recall,
+    identity consistency vs gap).
+
+  See `eval/README.md`.
+- **`training/`** is the memory-reader pipeline used for the released checkpoint:
+  1. collection runs of the non-learned tracker;
+  2. identity-labelled observation streams;
+  3. CLIP-ReID features and the appearance PCA;
+  4. `train_armem.py` (bank-attention reader, decision-level cross-entropy, synthetic long gaps, train_v2 + val_v2).
+
+  See `training/README.md`.
+- **`baselines/`** has adapters that run the compared trackers under one input/output contract:
+  - Ultralytics ByteTrack / BoT-SORT / OC-SORT / TrackTrack
+  - BoostTrack++, MOTIP, CAMELTrack, SambaMOTR, MeMOTR, TrackFormer
+  - SAM 2.1 / SAM 3 ground-truth-initialised references
+  - a face-only control
+
+  Setup and licences are in `baselines/README.md`.
+- **`tests/`** has unit tests of the tracking core (`pytest`, CPU, no weights needed) and `tests/test_equivalence.py`.
+  The equivalence test checks that this release reproduces the research code's output exactly; see `VERIFICATION.md`.
+
+Ablation switches used in the paper stay in the configuration but are off in the released model:
+- `memx.*`: alternative memory designs;
+- `assoc.learned_model`: learned pairwise scorer;
+- `assoc.rescue_*`: 2-D rescue pass;
+- `appearance.name=hmar` and `armem.model=null`: the PHALP++ rule memory without the reader;
+- `phalp.mode=vanilla|face`: base PHALP, or PHALP plus faces.
+
+## Repository layout
+
+```
+track.py                  one-command inference
+configs/phalppp.yaml      the released configuration
+phalppp/                  the package
+  paths.py                every on-disk location ($PHALPPP_CACHE, $PHALPPP_DATA, $PHALPPP_WORK)
+  run.py, export.py       config loading / tracking entry point, CSV / JSON / video export
+  tracker/                PHALP++ components: detectors, shots, faces, CLIP-ReID memory appearance, association extensions
+  armem/                  learned memory reader (model, token builder, online scorer)
+  phalp/                  vendored PHALP base (HMAR, predictors, DeepSORT-style tracker, PHALP++ memory bank and face cue)
+  third_party/            vendored CLIP-ReID image-encoder code (MIT)
+scripts/download_weights.py
+eval/  training/  baselines/  tests/
+```
+
+## Licences
+
+The code in this repository is MIT (`LICENSE`). The vendored PHALP code keeps its MIT notice
+(Copyright (c) 2022 University of California, Berkeley). The models PHALP++ needs come with their own terms, listed in
+**`THIRD_PARTY_NOTICES.md`**. In short:
+- **Ultralytics YOLO11 is AGPL-3.0.**
+- The **InsightFace antelopev2** models, **AdaFace** (WebFace data), **CLIP-ReID** (MSMT17 data), **SMPL** and the
+  `smplx` package are for **non-commercial research** only.
+- `phalppp/phalp/external/deep_sort_/` derives from deep_sort, which is GPL-3.0 upstream.
+
+Commercial use needs replacements or separate licences for these components.
+
+## Citation
+
+```bibtex
+@misc{knapp2026phalpplus,
+  title  = {Remembering Faces for Long-Range Human Tracking},
+  author = {Knapp, V\'{a}clav and others},
+  year   = {2026},
+  note   = {PLACEHOLDER: update with the final venue / arXiv entry}
+}
+
+@inproceedings{rajasegaran2022tracking,
+  title     = {Tracking People by Predicting 3D Appearance, Location \& Pose},
+  author    = {Rajasegaran, Jathushan and Pavlakos, Georgios and Kanazawa, Angjoo and Malik, Jitendra},
+  booktitle = {CVPR},
+  year      = {2022}
+}
+```
+
+Please also cite the components you use: CLIP-ReID, AdaFace, InsightFace (SCRFD), TransNetV2, YOLO11 and SMPL.

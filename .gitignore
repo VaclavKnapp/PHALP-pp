@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+outputs/
+work/
+data/
+*.pkl
+*.pt
+*.pth
+*.npz
+!tests/data/pdist_reference.npz
+*.onnx
+*.mp4

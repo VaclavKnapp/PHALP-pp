@@ -1,0 +1,60 @@
+{
+ "_comment": "MovieNet identity boxes found WRONG by visual audit (spot checks + a 200-box per-identity gallery). Each listed (master_frame, track_id) box is moved from gt_bbox to ignore_regions; nothing else is edited. Labels are otherwise MovieNet's own.",
+ "fixes": [
+  {
+   "master_frame": 268299,
+   "track_id": 1,
+   "why": "box on Fabrizio (final staircase scene), not Jack"
+  },
+  {
+   "master_frame": 240866,
+   "track_id": 3,
+   "why": "'Cal' box on Jack and Rose in the water"
+  },
+  {
+   "master_frame": 240903,
+   "track_id": 3,
+   "why": "'Cal' box on an unknown man in the water (Cal is in a lifeboat)"
+  },
+  {
+   "master_frame": 187740,
+   "track_id": 2,
+   "why": "'Rose' box on an empty stairwell region"
+  },
+  {
+   "master_frame": 210875,
+   "track_id": 3,
+   "why": "'Cal' box on a ship officer in a cap"
+  },
+  {
+   "master_frame": 161308,
+   "track_id": 8,
+   "why": "'Captain Smith' box on a different moustached officer"
+  },
+  {
+   "master_frame": 216797,
+   "track_id": 8,
+   "why": "'Captain Smith' box on a different (thin, moustached) man"
+  },
+  {
+   "master_frame": 220846,
+   "track_id": 8,
+   "why": "'Captain Smith' box on a dark-haired officer"
+  },
+  {
+   "master_frame": 196669,
+   "track_id": 9,
+   "why": "'Spicer Lovejoy' box on Rose's face"
+  },
+  {
+   "master_frame": 184439,
+   "track_id": 10,
+   "why": "'Thomas Andrews' box on a crowd of other people"
+  },
+  {
+   "master_frame": 184850,
+   "track_id": 10,
+   "why": "'Thomas Andrews' box on an officer in a cap"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+# PHALP++ released configuration (the model evaluated in the paper).
+# Keys are fields of phalppp/tracker/config.py (PHALPPPConfig, which extends PHALP's FullConfig);
+# anything not listed keeps its default.  Override from the command line with `key=value`, e.g. device=cpu.
+device: cuda
+
+phalp:
+  mode: phalp_plus          # PHALP++: face identity + quality-aware memory bank + shot-aware association
+  small_w: 24               # keep person boxes down to 24 x 48 px (base PHALP drops < 50 x 100)
+  small_h: 48
+
+render:
+  enable: false             # PHALP's SMPL mesh renderer (needs pyrender/EGL); track.py --render draws boxes instead
+
+detector:                   # Ultralytics YOLO11x-seg @1024, score 0.3, containment NMS
+  name: yolo11x_seg
+  contain_nms: 0.8
+
+shots:                      # TransNetV2 shot boundaries (threshold 0.3)
+  name: transnetv2
+
+face:                       # InsightFace antelopev2: face detection + 5 landmarks
+  model_name: antelopev2
+
+facefix:                    # strict face-to-body gate, exclusive bank admission, AdaFace IR-101 recogniser
+  head_zone: 0.45
+  exclusive_margin: 0.15
+  recognizer: adaface
+
+appearance:                 # CLIP-ReID (ViT-B/16, SIE+OLP, MSMT17) body features in the memory bank
+  name: clipreid_msmt17_sie
+
+memory:
+  save_diag: false
+  reid_use_appe: true       # appearance-only re-identification allowed (the memory reader judges it)
+
+assoc:
+  cut_margin: 0.10          # ratio test at cuts
+  tai_iou: 0.5              # track-aware initialisation
+
+armem:                      # learned memory reader: PHALP++ rules gate, the reader ranks
+  model: phalppp/bank_attn.pt               # relative to $PHALPPP_CACHE (scripts/download_weights.py)
+  appe_pca: phalppp/appe_pca_clipreid.npz
+  mode: rank
+  p_cut: 0.30
+  p_reid: 0.30
