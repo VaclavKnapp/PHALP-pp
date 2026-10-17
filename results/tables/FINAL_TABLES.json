@@ -1,0 +1,1252 @@
+{
+ "Main table (bench_paper)|ours|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.7776964015490971,
+  "IDP": 0.784242556662285,
+  "IDR": 0.7721552835321377,
+  "IDs": 799,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|ours|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.7816947399701085,
+  "IDP": 0.7979864632698752,
+  "IDR": 0.7690077326868984,
+  "IDs": 2321,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|ours|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.5964544001036496,
+  "IDP": 0.7614190383820647,
+  "IDR": 0.5078819897401062,
+  "IDs": 1212,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|ours|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.747886569736237,
+  "IDP": 0.7881887437886457,
+  "IDR": 0.7234678259852553,
+  "IDs": 4332,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|noarmem|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.5675645500557587,
+  "IDP": 0.5720271505109055,
+  "IDR": 0.5659869392290892,
+  "IDs": 1883,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|noarmem|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.7595523556412896,
+  "IDP": 0.8302196908424807,
+  "IDR": 0.7177016457110635,
+  "IDs": 1270,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|noarmem|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.5145466238233837,
+  "IDP": 0.7218096852861904,
+  "IDR": 0.4177887430890219,
+  "IDs": 1042,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|noarmem|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.6698166912061427,
+  "IDP": 0.7487388645291414,
+  "IDR": 0.6279419110590201,
+  "IDs": 4195,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|face|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.29648640312423713,
+  "IDP": 0.3115809173339452,
+  "IDR": 0.2836980026556307,
+  "IDs": 2502,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|face|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.6659282227297975,
+  "IDP": 0.6976656169603995,
+  "IDR": 0.6419421669846186,
+  "IDs": 1962,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|face|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.5563542339573092,
+  "IDP": 0.7443628257462079,
+  "IDR": 0.45801525558900513,
+  "IDs": 1125,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|face|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.5574149490709235,
+  "IDP": 0.6128468257004405,
+  "IDR": 0.5229458948422362,
+  "IDs": 5589,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|vanilla|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.2631846632330571,
+  "IDP": 0.2728483010337157,
+  "IDR": 0.25554226313587775,
+  "IDs": 3084,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|vanilla|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.6290258372749938,
+  "IDP": 0.6503732408848506,
+  "IDR": 0.6128689805202825,
+  "IDs": 3615,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|vanilla|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.4859723278526343,
+  "IDP": 0.6476200470752242,
+  "IDR": 0.3981648207330705,
+  "IDs": 1463,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|vanilla|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.5154447191687187,
+  "IDP": 0.5588507032949267,
+  "IDR": 0.48863697778446646,
+  "IDs": 8162,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|memotr|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.2986855076467666,
+  "IDP": 0.3906297636524374,
+  "IDR": 0.24981270231640013,
+  "IDs": 1232,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|memotr|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.5911639088716528,
+  "IDP": 0.6788470605223227,
+  "IDR": 0.535203795966275,
+  "IDs": 1389,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|memotr|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.707542045475992,
+  "IDP": 0.8281604155367656,
+  "IDR": 0.6379477755280949,
+  "IDs": 665,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|memotr|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.5412716235770594,
+  "IDP": 0.6358218533009394,
+  "IDR": 0.4846031030935781,
+  "IDs": 3286,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sambamotr|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.3085764219987766,
+  "IDP": 0.47472554460857025,
+  "IDR": 0.2377573704735642,
+  "IDs": 817,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sambamotr|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.5488334325491984,
+  "IDP": 0.7266234457617522,
+  "IDR": 0.4640492509119046,
+  "IDs": 851,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Main table (bench_paper)|sambamotr|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.6789582206465355,
+  "IDP": 0.8267175946102938,
+  "IDR": 0.5963480291610909,
+  "IDs": 692,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sambamotr|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.5139708888876315,
+  "IDP": 0.6833221963475046,
+  "IDR": 0.4329396446801749,
+  "IDs": 2360,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Main table (bench_paper)|motip|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.3009596113888251,
+  "IDP": 0.44716191171377284,
+  "IDR": 0.23540175642905356,
+  "IDs": 1125,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|motip|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.5817657383307725,
+  "IDP": 0.7153280939869785,
+  "IDR": 0.513934504113773,
+  "IDs": 1630,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Main table (bench_paper)|motip|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.7209166433000863,
+  "IDP": 0.8503136188349123,
+  "IDR": 0.6505425159361168,
+  "IDs": 766,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|motip|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.5387257688854293,
+  "IDP": 0.6743065791577596,
+  "IDR": 0.47099185783205777,
+  "IDs": 3521,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Main table (bench_paper)|sam3_gtinit|TBBT": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.7412653896505882,
+  "IDP": 0.7567991739956939,
+  "IDR": 0.7491257991588843,
+  "IDs": 311,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sam3_gtinit|Hannah": {
+  "n": 82,
+  "missing": 0,
+  "IDF1": 0.7080730844448321,
+  "IDP": 0.7655433007012844,
+  "IDR": 0.6811696612669006,
+  "IDs": 371,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sam3_gtinit|DanceTrack": {
+  "n": 25,
+  "missing": 0,
+  "IDF1": 0.7808092424164242,
+  "IDP": 0.8293314856376531,
+  "IDR": 0.7471716406985364,
+  "IDs": 517,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Main table (bench_paper)|sam3_gtinit|All": {
+  "n": 141,
+  "missing": 0,
+  "IDF1": 0.7289733846312543,
+  "IDP": 0.7747447497468101,
+  "IDR": 0.7092587263315694,
+  "IDs": 1199,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|ours|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.22005872661411763,
+  "IDP": 0.9430599162742019,
+  "IDR": 0.1665191711796815,
+  "IDs": 2,
+  "mismatch": 0,
+  "idp_undef": 23
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|ours|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.31624493418557553,
+  "IDP": 0.7562226061949154,
+  "IDR": 0.2385384003642716,
+  "IDs": 50,
+  "mismatch": 0,
+  "idp_undef": 8
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|ours|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.302585262123482,
+  "IDP": 0.657030392396528,
+  "IDR": 0.22981551477556791,
+  "IDs": 59,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|ours|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.2201866017115874,
+  "IDP": 0.48457594926521486,
+  "IDR": 0.15845674648316385,
+  "IDs": 48,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|ours|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.26644916670824,
+  "IDP": 0.7751403654894036,
+  "IDR": 0.20113608414726908,
+  "IDs": 159,
+  "mismatch": 0,
+  "idp_undef": 32
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|noarmem|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.13193789819176815,
+  "IDP": 0.9841269841269842,
+  "IDR": 0.10744530244530243,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 30
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|noarmem|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.21978056014642083,
+  "IDP": 0.7175437462917467,
+  "IDR": 0.15745362328061202,
+  "IDs": 128,
+  "mismatch": 0,
+  "idp_undef": 11
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|noarmem|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.2284699723650793,
+  "IDP": 0.5222320150091706,
+  "IDR": 0.1678748984845236,
+  "IDs": 198,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|noarmem|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.1758060115748128,
+  "IDP": 0.39168126997216773,
+  "IDR": 0.13270710777539887,
+  "IDs": 205,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|noarmem|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.17859045994829098,
+  "IDP": 0.6946671582481873,
+  "IDR": 0.13469943996332479,
+  "IDs": 531,
+  "mismatch": 0,
+  "idp_undef": 42
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|face|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.0,
+  "IDP": NaN,
+  "IDR": 0.0,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 37
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|face|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.009649122807017544,
+  "IDP": 0.6875,
+  "IDR": 0.0061111111111111106,
+  "IDs": 1,
+  "mismatch": 0,
+  "idp_undef": 29
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|face|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.023175574803896877,
+  "IDP": 0.9444444444444445,
+  "IDR": 0.012087225092739799,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 7
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|face|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.03307615529764897,
+  "IDP": 0.9545454545454546,
+  "IDR": 0.017047594886105924,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|face|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.0077557237267805255,
+  "IDP": 0.9049873737373737,
+  "IDR": 0.004441854611488114,
+  "IDs": 1,
+  "mismatch": 0,
+  "idp_undef": 74
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|vanilla|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.0,
+  "IDP": NaN,
+  "IDR": 0.0,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 37
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|vanilla|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.014691863094473881,
+  "IDP": 0.8068181818181818,
+  "IDR": 0.008259536131876558,
+  "IDs": 1,
+  "mismatch": 0,
+  "idp_undef": 27
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|vanilla|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.025678811789278257,
+  "IDP": 0.8920454545454546,
+  "IDR": 0.013846982758620691,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 8
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|vanilla|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.0,
+  "IDP": NaN,
+  "IDR": 0.0,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 3
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|vanilla|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.008719300134087487,
+  "IDP": 0.840909090909091,
+  "IDR": 0.004828198894281295,
+  "IDs": 1,
+  "mismatch": 0,
+  "idp_undef": 75
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|memotr|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.057432432432432436,
+  "IDP": 1.0,
+  "IDR": 0.04101900944006207,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 33
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|memotr|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.07061616404801414,
+  "IDP": 0.7786413188563726,
+  "IDR": 0.04438944223373149,
+  "IDs": 7,
+  "mismatch": 0,
+  "idp_undef": 21
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|memotr|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.08359829333999472,
+  "IDP": 0.7066137566137566,
+  "IDR": 0.04821681032707922,
+  "IDs": 8,
+  "mismatch": 0,
+  "idp_undef": 4
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|memotr|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.05993487167013306,
+  "IDP": 0.8253968253968255,
+  "IDR": 0.03144194824354788,
+  "IDs": 1,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|memotr|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.06574090587313464,
+  "IDP": 0.805620222071835,
+  "IDR": 0.04282350705369596,
+  "IDs": 16,
+  "mismatch": 0,
+  "idp_undef": 58
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sambamotr|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.039499176595950786,
+  "IDP": 0.8232323232323232,
+  "IDR": 0.02918918918918919,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 34
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sambamotr|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.08168038158067444,
+  "IDP": 0.7567696007696008,
+  "IDR": 0.049707712954665244,
+  "IDs": 8,
+  "mismatch": 0,
+  "idp_undef": 20
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sambamotr|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.08502031429961379,
+  "IDP": 0.6218819776714513,
+  "IDR": 0.050004715339597425,
+  "IDs": 14,
+  "mismatch": 0,
+  "idp_undef": 5
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sambamotr|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.07354226020892687,
+  "IDP": 0.5752561071710007,
+  "IDR": 0.04080586904627998,
+  "IDs": 7,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sambamotr|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.06228388631366666,
+  "IDP": 0.7148657540046118,
+  "IDR": 0.039921201864684654,
+  "IDs": 29,
+  "mismatch": 0,
+  "idp_undef": 60
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|motip|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.050485100485100486,
+  "IDP": 0.7931547619047619,
+  "IDR": 0.03658347342557869,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 33
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|motip|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.04556154287595262,
+  "IDP": 0.6920843934390734,
+  "IDR": 0.028504126174027835,
+  "IDs": 8,
+  "mismatch": 0,
+  "idp_undef": 23
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|motip|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.029926861891345795,
+  "IDP": 0.5678294573643411,
+  "IDR": 0.018596059113300496,
+  "IDs": 4,
+  "mismatch": 0,
+  "idp_undef": 8
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|motip|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.03793318115791658,
+  "IDP": 0.5733590733590734,
+  "IDR": 0.02049042030670016,
+  "IDs": 3,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|motip|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.045598289582681306,
+  "IDP": 0.6866391242092927,
+  "IDR": 0.030701801925254395,
+  "IDs": 15,
+  "mismatch": 0,
+  "idp_undef": 65
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sam3_gtinit|1 min": {
+  "n": 37,
+  "missing": 0,
+  "IDF1": 0.3377110850638737,
+  "IDP": 0.994736842105263,
+  "IDR": 0.27094409529883745,
+  "IDs": 0,
+  "mismatch": 0,
+  "idp_undef": 18
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sam3_gtinit|5 min": {
+  "n": 30,
+  "missing": 0,
+  "IDF1": 0.40371943331277443,
+  "IDP": 0.7582577570854679,
+  "IDR": 0.3681846083737628,
+  "IDs": 20,
+  "mismatch": 0,
+  "idp_undef": 11
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sam3_gtinit|10 min": {
+  "n": 10,
+  "missing": 0,
+  "IDF1": 0.36660508086531696,
+  "IDP": 0.6478061542955809,
+  "IDR": 0.31841285140260805,
+  "IDs": 11,
+  "mismatch": 0,
+  "idp_undef": 2
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sam3_gtinit|30 min": {
+  "n": 3,
+  "missing": 0,
+  "IDF1": 0.4168526384394103,
+  "IDP": 0.4856361447017832,
+  "IDR": 0.37805942015522137,
+  "IDs": 52,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic (bench_titanic80), per-clip mean (rule A)|sam3_gtinit|All": {
+  "n": 80,
+  "missing": 0,
+  "IDF1": 0.36904377338397454,
+  "IDP": 0.8152296949610998,
+  "IDR": 0.3173597068970202,
+  "IDs": 83,
+  "mismatch": 0,
+  "idp_undef": 31
+ },
+ "PoseTrack21 val (bench_pt21)|ours|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.7244946279281286,
+  "IDP": 0.9017499588900467,
+  "IDR": 0.6423921514871287,
+  "IDs": 398,
+  "mismatch": 0,
+  "idp_undef": 2
+ },
+ "PoseTrack21 val (bench_pt21)|noarmem|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.6915544865504338,
+  "IDP": 0.8928840201017737,
+  "IDR": 0.6081661963549995,
+  "IDs": 370,
+  "mismatch": 0,
+  "idp_undef": 4
+ },
+ "PoseTrack21 val (bench_pt21)|face|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.7078284025427901,
+  "IDP": 0.8925091729029718,
+  "IDR": 0.6259293886965535,
+  "IDs": 447,
+  "mismatch": 0,
+  "idp_undef": 3
+ },
+ "PoseTrack21 val (bench_pt21)|vanilla|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.6957388765000501,
+  "IDP": 0.8731473649851985,
+  "IDR": 0.6160149816813725,
+  "IDs": 667,
+  "mismatch": 0,
+  "idp_undef": 1
+ },
+ "PoseTrack21 val (bench_pt21)|memotr|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.6941511979572954,
+  "IDP": 0.9115746837739448,
+  "IDR": 0.6071867406890455,
+  "IDs": 198,
+  "mismatch": 0,
+  "idp_undef": 2
+ },
+ "PoseTrack21 val (bench_pt21)|sambamotr|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.6659184454976498,
+  "IDP": 0.9037779590695991,
+  "IDR": 0.5780712917619781,
+  "IDs": 226,
+  "mismatch": 0,
+  "idp_undef": 3
+ },
+ "PoseTrack21 val (bench_pt21)|motip|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.6574160678872841,
+  "IDP": 0.8689435777739755,
+  "IDR": 0.5812343281405079,
+  "IDs": 544,
+  "mismatch": 0,
+  "idp_undef": 5
+ },
+ "PoseTrack21 val (bench_pt21)|sam3_gtinit|PoseTrack21": {
+  "n": 170,
+  "missing": 0,
+  "IDF1": 0.8706528014246769,
+  "IDP": 0.9040755048542688,
+  "IDR": 0.8493298162367562,
+  "IDs": 94,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|ours|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.7957557509631723,
+  "IDP": 0.8027883487329096,
+  "IDR": 0.789778356706735,
+  "IDs": 508,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|ours|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.48874681092389427,
+  "IDP": 0.4875098835322923,
+  "IDR": 0.49018611273858115,
+  "IDs": 291,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|ours|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.7776964015490971,
+  "IDP": 0.784242556662285,
+  "IDR": 0.7721552835321377,
+  "IDs": 799,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noappe3d|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.7903917825982651,
+  "IDP": 0.8020496691061595,
+  "IDR": 0.7804684567570386,
+  "IDs": 571,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noappe3d|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.4749170980091424,
+  "IDP": 0.47444865342483195,
+  "IDR": 0.4754814656152151,
+  "IDs": 324,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noappe3d|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.7718344482106696,
+  "IDP": 0.782779021124905,
+  "IDR": 0.7625280455134019,
+  "IDs": 895,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nopose|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.8101216966344656,
+  "IDP": 0.8217264294311468,
+  "IDR": 0.8004726308258315,
+  "IDs": 520,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nopose|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.4970066809445036,
+  "IDP": 0.4970199193939347,
+  "IDR": 0.497093797777161,
+  "IDs": 284,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nopose|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.791703166299762,
+  "IDP": 0.8026260464877815,
+  "IDR": 0.7826268171170863,
+  "IDs": 804,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noloc|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.753779636970864,
+  "IDP": 0.7531120164540528,
+  "IDR": 0.7549576119364139,
+  "IDs": 726,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noloc|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.5366671948334345,
+  "IDP": 0.5362861267550169,
+  "IDR": 0.5371454618651759,
+  "IDs": 360,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_noloc|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.741008316845133,
+  "IDP": 0.7403575523541095,
+  "IDR": 0.7421451325204587,
+  "IDs": 1086,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nonear|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.8061214394448504,
+  "IDP": 0.8172756789669419,
+  "IDR": 0.797181594832029,
+  "IDs": 464,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nonear|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.5270324051712052,
+  "IDP": 0.5253698890827476,
+  "IDR": 0.528916656580423,
+  "IDs": 269,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_nonear|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.7897044374287536,
+  "IDP": 0.8001047501502246,
+  "IDR": 0.7814013043466403,
+  "IDs": 733,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoface|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.4768171010631744,
+  "IDP": 0.4888454752781202,
+  "IDR": 0.4662175830773597,
+  "IDs": 913,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoface|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.17927889802947708,
+  "IDP": 0.18370537198233522,
+  "IDR": 0.17510740480042208,
+  "IDs": 454,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoface|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.45931485382589815,
+  "IDP": 0.4708960574371916,
+  "IDR": 0.4490934549434223,
+  "IDs": 1367,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoappe|short clips (32)": {
+  "n": 32,
+  "missing": 0,
+  "IDF1": 0.7035467758102788,
+  "IDP": 0.7072271636437757,
+  "IDR": 0.700042225099431,
+  "IDs": 1125,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoappe|full episodes (2)": {
+  "n": 2,
+  "missing": 0,
+  "IDF1": 0.4662356087351115,
+  "IDP": 0.4685021594542452,
+  "IDR": 0.4640074701866319,
+  "IDs": 579,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Ablation (TBBT, 34 clips)|abl_memnoappe|All 34": {
+  "n": 34,
+  "missing": 0,
+  "IDF1": 0.6895872953940925,
+  "IDP": 0.6931845163385093,
+  "IDR": 0.6861578277516193,
+  "IDs": 1704,
+  "mismatch": 0,
+  "idp_undef": 0
+ },
+ "Titanic pooled|ours|1 min": {
+  "IDTP": 108,
+  "IDFP": 9,
+  "IDFN": 482,
+  "n": 37
+ },
+ "Titanic pooled|ours|5 min": {
+  "IDTP": 475,
+  "IDFP": 213,
+  "IDFN": 1205,
+  "n": 30
+ },
+ "Titanic pooled|ours|10 min": {
+  "IDTP": 270,
+  "IDFP": 203,
+  "IDFN": 846,
+  "n": 10
+ },
+ "Titanic pooled|ours|30 min": {
+  "IDTP": 156,
+  "IDFP": 204,
+  "IDFN": 791,
+  "n": 3
+ },
+ "Titanic pooled|ours|All": {
+  "IDTP": 1009,
+  "IDFP": 629,
+  "IDFN": 3324,
+  "n": 80
+ },
+ "Titanic pooled|noarmem|1 min": {
+  "IDTP": 61,
+  "IDFP": 2,
+  "IDFN": 529,
+  "n": 37
+ },
+ "Titanic pooled|noarmem|5 min": {
+  "IDTP": 335,
+  "IDFP": 225,
+  "IDFN": 1345,
+  "n": 30
+ },
+ "Titanic pooled|noarmem|10 min": {
+  "IDTP": 202,
+  "IDFP": 296,
+  "IDFN": 914,
+  "n": 10
+ },
+ "Titanic pooled|noarmem|30 min": {
+  "IDTP": 128,
+  "IDFP": 293,
+  "IDFN": 819,
+  "n": 3
+ },
+ "Titanic pooled|noarmem|All": {
+  "IDTP": 726,
+  "IDFP": 816,
+  "IDFN": 3607,
+  "n": 80
+ },
+ "Titanic pooled|face|1 min": {
+  "IDTP": 0,
+  "IDFP": 0,
+  "IDFN": 590,
+  "n": 37
+ },
+ "Titanic pooled|face|5 min": {
+  "IDTP": 11,
+  "IDFP": 5,
+  "IDFN": 1669,
+  "n": 30
+ },
+ "Titanic pooled|face|10 min": {
+  "IDTP": 15,
+  "IDFP": 1,
+  "IDFN": 1101,
+  "n": 10
+ },
+ "Titanic pooled|face|30 min": {
+  "IDTP": 15,
+  "IDFP": 1,
+  "IDFN": 932,
+  "n": 3
+ },
+ "Titanic pooled|face|All": {
+  "IDTP": 41,
+  "IDFP": 7,
+  "IDFN": 4292,
+  "n": 80
+ },
+ "Titanic pooled|vanilla|1 min": {
+  "IDTP": 0,
+  "IDFP": 0,
+  "IDFN": 590,
+  "n": 37
+ },
+ "Titanic pooled|vanilla|5 min": {
+  "IDTP": 18,
+  "IDFP": 6,
+  "IDFN": 1662,
+  "n": 30
+ },
+ "Titanic pooled|vanilla|10 min": {
+  "IDTP": 17,
+  "IDFP": 2,
+  "IDFN": 1099,
+  "n": 10
+ },
+ "Titanic pooled|vanilla|30 min": {
+  "IDTP": 0,
+  "IDFP": 0,
+  "IDFN": 947,
+  "n": 3
+ },
+ "Titanic pooled|vanilla|All": {
+  "IDTP": 35,
+  "IDFP": 8,
+  "IDFN": 4298,
+  "n": 80
+ },
+ "Titanic pooled|memotr|1 min": {
+  "IDTP": 21,
+  "IDFP": 0,
+  "IDFN": 569,
+  "n": 37
+ },
+ "Titanic pooled|memotr|5 min": {
+  "IDTP": 98,
+  "IDFP": 36,
+  "IDFN": 1582,
+  "n": 30
+ },
+ "Titanic pooled|memotr|10 min": {
+  "IDTP": 77,
+  "IDFP": 47,
+  "IDFN": 1039,
+  "n": 10
+ },
+ "Titanic pooled|memotr|30 min": {
+  "IDTP": 30,
+  "IDFP": 10,
+  "IDFN": 917,
+  "n": 3
+ },
+ "Titanic pooled|memotr|All": {
+  "IDTP": 226,
+  "IDFP": 93,
+  "IDFN": 4107,
+  "n": 80
+ },
+ "Titanic pooled|sambamotr|1 min": {
+  "IDTP": 18,
+  "IDFP": 5,
+  "IDFN": 572,
+  "n": 37
+ },
+ "Titanic pooled|sambamotr|5 min": {
+  "IDTP": 118,
+  "IDFP": 50,
+  "IDFN": 1562,
+  "n": 30
+ },
+ "Titanic pooled|sambamotr|10 min": {
+  "IDTP": 78,
+  "IDFP": 60,
+  "IDFN": 1038,
+  "n": 10
+ },
+ "Titanic pooled|sambamotr|30 min": {
+  "IDTP": 40,
+  "IDFP": 34,
+  "IDFN": 907,
+  "n": 3
+ },
+ "Titanic pooled|sambamotr|All": {
+  "IDTP": 254,
+  "IDFP": 149,
+  "IDFN": 4079,
+  "n": 80
+ },
+ "Titanic pooled|motip|1 min": {
+  "IDTP": 21,
+  "IDFP": 6,
+  "IDFN": 569,
+  "n": 37
+ },
+ "Titanic pooled|motip|5 min": {
+  "IDTP": 68,
+  "IDFP": 53,
+  "IDFN": 1612,
+  "n": 30
+ },
+ "Titanic pooled|motip|10 min": {
+  "IDTP": 28,
+  "IDFP": 33,
+  "IDFN": 1088,
+  "n": 10
+ },
+ "Titanic pooled|motip|30 min": {
+  "IDTP": 21,
+  "IDFP": 23,
+  "IDFN": 926,
+  "n": 3
+ },
+ "Titanic pooled|motip|All": {
+  "IDTP": 138,
+  "IDFP": 115,
+  "IDFN": 4195,
+  "n": 80
+ },
+ "Titanic pooled|sam3_gtinit|1 min": {
+  "IDTP": 179,
+  "IDFP": 1,
+  "IDFN": 411,
+  "n": 37
+ },
+ "Titanic pooled|sam3_gtinit|5 min": {
+  "IDTP": 647,
+  "IDFP": 280,
+  "IDFN": 1033,
+  "n": 30
+ },
+ "Titanic pooled|sam3_gtinit|10 min": {
+  "IDTP": 413,
+  "IDFP": 342,
+  "IDFN": 703,
+  "n": 10
+ },
+ "Titanic pooled|sam3_gtinit|30 min": {
+  "IDTP": 360,
+  "IDFP": 444,
+  "IDFN": 587,
+  "n": 3
+ },
+ "Titanic pooled|sam3_gtinit|All": {
+  "IDTP": 1599,
+  "IDFP": 1067,
+  "IDFN": 2734,
+  "n": 80
+ }
+}

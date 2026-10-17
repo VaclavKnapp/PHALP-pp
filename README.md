@@ -213,3 +213,7 @@ Commercial use needs replacements or separate licences for these components.
 ```
 
 Please also cite the components you use: CLIP-ReID, AdaFace, InsightFace (SCRFD), TransNetV2, YOLO11 and SMPL.
+
+## Results
+
+The paper's tables, per-clip metrics, dataset statistics and the memory reader's held-out evaluation are in [`results/`](results/README.md).
