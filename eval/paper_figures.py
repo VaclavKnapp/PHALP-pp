@@ -16,7 +16,7 @@ from matplotlib.lines import Line2D
 
 RUNS = work_dir("runs"); OUT = work_dir("reports", "paper"); os.makedirs(OUT, exist_ok=True)
 SPL = load_splits()
-ROWS = [("ours", "PHALP++ (ours)", "#d62728"), ("noarmem", "PHALP++ w/o memory model", "#ff9896"), ("face", "PHALP++ face-only", "#9467bd"),
+ROWS = [("ours", "PHALP++ (ours)", "#d62728"), ("noarmem", "PHALP++ w/o memory model", "#ff9896"), ("face", "PHALP + face cue", "#9467bd"),
         ("vanilla", "PHALP", "#8c564b"), ("motip", "MOTIP", "#1f77b4"), ("memotr", "MeMOTR", "#2ca02c"), ("sambamotr", "SambaMOTR", "#17becf"),
         ("sam3_gtinit", "SAM 3 (GT-prompted oracle)", "#7f7f7f")]
 LAB = {r: l for r, l, _ in ROWS}; COL = {r: c for r, _, c in ROWS}

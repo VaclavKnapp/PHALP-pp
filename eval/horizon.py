@@ -25,7 +25,7 @@ from eval.datasets import pred_name, resolve
 from phalppp.paths import work_dir         
 
 ROWS = [("ours", "PHALP++ (ours)", "#d62728", "-", 3.0), ("noarmem", "PHALP++ w/o memory model", "#ff9896", "-", 1.8),
-        ("face", "PHALP++ face-only", "#9467bd", "-", 1.5), ("vanilla", "PHALP", "#8c564b", "-", 1.5),
+        ("face", "PHALP + face cue", "#9467bd", "-", 1.5), ("vanilla", "PHALP", "#8c564b", "-", 1.5),
         ("motip", "MOTIP", "#1f77b4", "-", 1.5), ("memotr", "MeMOTR", "#2ca02c", "-", 1.5), ("sambamotr", "SambaMOTR", "#17becf", "-", 1.5),
         ("sam3_gtinit", "SAM 3 (GT-prompted once, oracle)", "#7f7f7f", "--", 1.5)]
 
