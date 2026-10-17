@@ -56,7 +56,7 @@ a.set_title(f"ROC, out-of-fold candidate pairs (n={len(y)})", fontsize=8.5); b.s
 fig.tight_layout(); save(fig, "armem_roc_pr")
 
 # ---------------- AUC by gap bucket and by held-out dataset
-BK = [("cut", "across a shot cut"), ("reid<1s", "re-entry < 1 s"), ("reid1-5s", "1-5 s"), ("reid5-30s", "5-30 s"), ("reid>=30s", ">= 30 s")]
+BK = [("cut", "shot cut"), ("reid<1s", "gap\n< 1 s"), ("reid1-5s", "gap\n1-5 s"), ("reid5-30s", "gap\n5-30 s"), ("reid>=30s", "gap\n>= 30 s")]
 fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 2.8)); w = 0.26
 for i, (k, (lab, col)) in enumerate(M.items()):
     v = []
@@ -67,7 +67,8 @@ for i, (k, (lab, col)) in enumerate(M.items()):
     fv = [next(r["auc"] for r in rows if r["model"] == k and r["heldout"] == g) for g in sorted(set(fold))]
     b.bar(np.arange(len(fv)) + (i - 1) * w, fv, w, color=col, label=lab)
 a.set_xticks(range(len(BK))); a.set_xticklabels([f"{l}\n(n={(bucket == k).sum()})" for k, l in BK], fontsize=7); a.set_ylim(0.4, 1); a.set_ylabel("pair AUC"); a.axhline(0.5, color="#999", lw=0.7, ls="--")
-a.set_title("by situation (gap before the decision)", fontsize=8.5); a.legend(fontsize=6.5, loc="upper left"); a.grid(axis="x", visible=False)
+a.set_title("by situation (shot cut, or re-entry after a gap)", fontsize=8.5); a.grid(axis="x", visible=False)
+fig.legend(*a.get_legend_handles_labels(), fontsize=7, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.08))
 gs = sorted(set(fold)); b.set_xticks(range(len(gs))); b.set_xticklabels([f"{FOLD.get(g, g)}\n(n={(fold == g).sum()})" for g in gs], fontsize=7); b.set_ylim(0.4, 1)
 b.axhline(0.5, color="#999", lw=0.7, ls="--"); b.set_title("by held-out dataset", fontsize=8.5); b.grid(axis="x", visible=False)
 fig.tight_layout(); save(fig, "armem_auc_breakdown")
@@ -107,7 +108,9 @@ for i, (k, (lab, col)) in enumerate(M.items()):
     b.scatter(pr["link_recall"], pr["link_precision"], s=70, color=col, edgecolor="#222", lw=0.4, label=lab, zorder=3)
 a.set_xticks(range(len(BK))); a.set_xticklabels([f"{l}\n(n={next(r['with_true'] for r in dec_rows if r['model'] == 'rule' and r['subset'] == 'bucket:' + k)})" for k, l in BK], fontsize=7)
 a.set_ylim(0, 1); a.set_ylabel("top-1 accuracy"); a.set_title("right candidate ranked first (decisions with a true match)", fontsize=8.5); a.grid(axis="x", visible=False)
-b.set_xlim(0, 1); b.set_ylim(0, 1.02); b.set_xlabel("link recall"); b.set_ylabel("link precision"); b.set_title("links made at the operating threshold", fontsize=8.5); b.legend(fontsize=6.5, loc="lower left")
+b.set_xlim(0.5, 1); b.set_ylim(0.5, 1.01); b.set_xlabel("link recall"); b.set_ylabel("link precision"); b.set_title("links made at the operating threshold", fontsize=8.5); b.legend(fontsize=6.5, loc="lower left")
+for k in M:
+    pr = next(r for r in dec_rows if r["model"] == k and r["subset"] == "pooled"); b.annotate(f"top-1 {pr['top1_acc']:.2f}", (pr["link_recall"], pr["link_precision"]), xytext=(4, -12), textcoords="offset points", fontsize=6.5)
 fig.tight_layout(); save(fig, "armem_decisions")
 for r in dec_rows:
     if r["subset"] == "pooled" or not r["subset"].startswith("bucket"):

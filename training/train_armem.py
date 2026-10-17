@@ -353,8 +353,11 @@ def main():
     scores.update({m: oof[m] for m in models})
     tau_final = {"rule": RULE_ACCEPT, "face_max": 0.35}; tau_final.update({m: float(np.median(taus[m])) if taus[m] else 0.5 for m in models})
     # also report the OOF scores at the decision-level threshold chosen on the whole OOF set (optimistic reference, marked *)
-    tau_oof = {m: best_decision_threshold(ev, np.where(eval_ok)[0], oof[m]) for m in models}
     all_ids = np.where(eval_ok)[0]
+    if folds:                                  # score only decisions that were held out in some fold (datasets outside --fold-datasets
+        held = np.concatenate([te for _, _, te in folds])   # are training data only and have no out-of-fold score)
+        all_ids = all_ids[np.isin(all_ids, held)]
+    tau_oof = {m: best_decision_threshold(ev, all_ids, oof[m]) for m in models}
     if not folds:                              # --final-only: the learned models have no out-of-fold scores (all zeros) -> do not report them
         scores = {k: v for k, v in scores.items() if k not in models}
     rep = report(ev, all_ids, scores, tau_final)
