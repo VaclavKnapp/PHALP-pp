@@ -17,6 +17,7 @@ MOT17 / MOT20, PersonPath22, CHIRLA, AVA) and the model weights. Outputs go to `
 | 3. CLIP-ReID features of every observation (GPU) | `python -m training.add_reid_feats --seqs $PHALPPP_WORK/armem/seqs --out $PHALPPP_WORK/armem/reid_raw --model clipreid_msmt17_sie [--shard i --nshard n]` | `armem/reid_raw/<clip>.npz` |
 | 4. appearance PCA-96 fitted on train_v2 + re-id streams | `python -m training.make_reid_seqs --seqs $PHALPPP_WORK/armem/seqs --raw $PHALPPP_WORK/armem/reid_raw --out $PHALPPP_WORK/armem/seqs_clipreid --pca $PHALPPP_WORK/armem/appe_pca_clipreid.npz --fit-split train_v2` | `armem/appe_pca_clipreid.npz`, `armem/seqs_clipreid/` |
 | 5. reader training, released recipe | `python -m training.train_armem --models bank_attn --loss ce --folds dataset --fold-datasets hannah,tbbt,chirla,personpath --vcut 1.0 --eval mem --epochs 12 --gt-keep-frac 0.25 --syn-gaps 8 --split train_v2,val_v2 --final-only --seqs $PHALPPP_WORK/armem/seqs_clipreid --appe-pca $PHALPPP_WORK/armem/appe_pca_clipreid.npz --out $PHALPPP_WORK/armem/final` | `armem/final/bank_attn.pt` (+ copy of the PCA basis, `report.md`) |
+| 5b. held-out evaluation + curves (supplement) | the step-5 command without `--final-only`, with `--curves --out $PHALPPP_WORK/armem/final_cv`, then `python -m training.plot_curves --cv $PHALPPP_WORK/armem/final_cv` | `armem/final_cv/{report.md,curves.json,oof_scores.npz}`, `armem/final_cv/supp/armem_*.{pdf,png,csv}` |
 | 6. use it | `python track.py --video clip.mp4 armem.model=$PHALPPP_WORK/armem/final/bank_attn.pt armem.appe_pca=$PHALPPP_WORK/armem/final/appe_pca_clipreid.npz` (or copy both files to `$PHALPPP_CACHE/phalppp/`) | |
 
 Recipe details (`training/train_armem.py`): decisions = every labelled detection that PHALP++'s memory stage has to explain (a shot cut
@@ -26,8 +27,13 @@ softmax over [candidates, NEW] per decision (`--loss ce`); 25 % of the short-gap
 decision also copied as a geometry-neutral cut (`--vcut 1.0`), 8 synthetic 5-60 s gaps per identity and clip (`--syn-gaps`), 12 epochs,
 AdamW 2e-3 with a one-cycle schedule, seed 0. `--final-only` trains on all clips and stores the decision-level F1-optimal threshold of
 the training decisions as `tau` (0.231 for the released model; the released configuration sets its own acceptance `armem.p_cut =
-armem.p_reid = 0.30`, chosen on val_v2). Without `--final-only` the script also reports leave-one-dataset-out AUC / decision outcomes
-for the folds in `--fold-datasets`.
+armem.p_reid = 0.30`, chosen on val_v2). Without `--final-only` the script trains one model per fold of `--fold-datasets` (leave-one-dataset-out) and
+reports held-out AUC / AP and decision outcomes; this is the evaluation of the recipe (the released checkpoint itself has seen every
+clip, so a `--final-only` run reports no learned-model numbers). `--curves` additionally logs, per fold and epoch, the training loss
+and the held-out decision cross-entropy and pair AUC (monitoring only; the epoch count is fixed at 12) and saves every held-out score
+(`oof_scores.npz`), from which `training.plot_curves` draws the supplementary figures. Note that the loss ranks the candidates of one
+decision against each other (how the tracker uses the reader); pair AUC also compares scores across decisions, so the decision-level
+top-1 accuracy and link precision / recall are the more faithful measures.
 
 Expect minor numerical differences from the released checkpoint when retraining on different hardware / library versions (GPU
 nondeterminism in training and in the collection runs).

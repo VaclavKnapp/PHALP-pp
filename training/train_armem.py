@@ -33,7 +33,7 @@ from phalppp.armem.model import MODELS, NEEDS, NewHead, decision_ce, pair_bce
 from phalppp.paths import work_dir
 from eval.datasets import load_splits
 
-BENCH_SPLITS = ("bench_paper", "bench_titanic80", "bench_pt21")
+BENCH_SPLITS = ("bench_paper", "bench_titanic80", "bench_pt21", "abl_tbbt")
 
 FPS = {"hannah": 23.976, "dancetrack": 20.0, "mot17": 30.0, "mot20": 25.0, "ht21": 25.0, "sportsmot": 25.0, "chirla": 30.0,
        "personpath": 24.0, "ava": 24.0, "tbbt": 23.976, "posetrack": 25.0}
@@ -264,6 +264,7 @@ def main():
     ap.add_argument("--fold-datasets", default=None, help="comma-separated datasets held out as folds (others are training data only); default: every dataset")
     ap.add_argument("--syn-gaps", type=int, default=0, help="synthetic long-gap decisions per identity and clip (training only; gaps of --syn-gap-s seconds cut out of the stream)")
     ap.add_argument("--syn-gap-s", default="5,60")
+    ap.add_argument("--curves", action="store_true", help="log per-epoch train / held-out loss + AUC per fold and save the out-of-fold scores (oof_scores.npz, curves.json)")
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--verbose", action="store_true"); ap.add_argument("--cpu", action="store_true")
     ap.add_argument("--exclude", default="01min/C135_MICKEY_s05", help="comma-separated clips never used (this Hannah clip shares movie frames with a benchmark clip)")
     ap.add_argument("--final-only", action="store_true", help="skip the cross-validation: train on every clip and save the checkpoints (thresholds from the training decisions)")
@@ -307,7 +308,7 @@ def main():
     models = a.models.split(",")
     # out-of-fold scores on the evaluation store
     oof = {m: np.zeros(ev.n_pairs, np.float32) for m in models}; oof_soft = {m: np.zeros(ev.n_pairs, np.float32) for m in models}
-    taus = {m: [] for m in models}
+    taus = {m: [] for m in models}; curves = []; pair_fold = np.full(ev.n_pairs, "", dtype=object)
     folds = [] if a.final_only else fold_ids(ev, a.folds, set(a.fold_datasets.split(",")) if a.fold_datasets else None)
     print(f"\n{len(folds)} folds ({a.folds}); training keyings {train_keys}, evaluation keying {eval_key}, loss {a.loss}")
     for fname, tr_ev, te_ev in folds:
@@ -326,8 +327,20 @@ def main():
                 sd[k] = ids
             # one model trained on the union of the training keyings: fit sequentially on a merged store is simplest when the
             # keyings share the same clips -> train on each keying's store in alternation (same model, same optimiser)
-            model, new_head = train_union(m, stores, sd, device, a)
+            cb = None
+            if a.curves:
+                tr_mon = tr_ev[eval_ok[tr_ev]]; tr_mon = np.sort(np.random.default_rng(1234).choice(tr_mon, min(len(tr_mon), 4000), replace=False))
+                cur = dict(fold=fname, model=m, n_train_monitor=int(len(tr_mon)), n_heldout=int(len(te_ev)), epochs=[])
+                def cb(ep, tl, model, new_head, cur=cur, tr_mon=tr_mon, te_ev=te_ev, m=m):
+                    h = eval_curve_point(m, model, new_head, ev, te_ev, device, a); t = eval_curve_point(m, model, new_head, ev, tr_mon, device, a)
+                    cur["epochs"].append(dict(epoch=ep + 1, train_loss_running=tl, train_loss=t["loss"], train_auc=t["auc"], heldout_loss=h["loss"], heldout_auc=h["auc"], heldout_ap=h["ap"]))
+                    print(f"    [curve] fold {fname} {m} epoch {ep + 1}: train loss {tl:.4f} (eval {t['loss']:.4f}, AUC {t['auc']:.3f}) | held-out loss {h['loss']:.4f} AUC {h['auc']:.3f} AP {h['ap']:.3f}", flush=True)
+                curves.append(cur)
+            model, new_head = train_union(m, stores, sd, device, a, on_epoch=cb)
             pp, ps, _ = predict(m, model, new_head, ev, te_ev, device)
+            pair_fold[np.isin(ev.pair_dec, te_ev)] = fname
+            if a.curves:
+                json.dump(curves, open(os.path.join(a.out, "curves.json"), "w"), indent=1, default=float)
             oof[m][np.isin(ev.pair_dec, te_ev)] = pp[np.isin(ev.pair_dec, te_ev)]; oof_soft[m][np.isin(ev.pair_dec, te_ev)] = ps[np.isin(ev.pair_dec, te_ev)]
             # threshold from the training part of the evaluation keying (in-sample)
             tr_real = tr_ev[eval_ok[tr_ev]]
@@ -342,10 +355,12 @@ def main():
     # also report the OOF scores at the decision-level threshold chosen on the whole OOF set (optimistic reference, marked *)
     tau_oof = {m: best_decision_threshold(ev, np.where(eval_ok)[0], oof[m]) for m in models}
     all_ids = np.where(eval_ok)[0]
+    if not folds:                              # --final-only: the learned models have no out-of-fold scores (all zeros) -> do not report them
+        scores = {k: v for k, v in scores.items() if k not in models}
     rep = report(ev, all_ids, scores, tau_final)
     print(f"\n== out-of-fold, evaluation keying {eval_key}, decisions: {a.eval} ({len(all_ids)}); thresholds from the training folds (decision-level F1)")
     print(fmt_table(rep))
-    rep_oof = report(ev, all_ids, {m: oof[m] for m in models}, tau_oof)
+    rep_oof = report(ev, all_ids, {m: oof[m] for m in models}, tau_oof) if folds else {}
     print(f"\n== same OOF scores at the threshold tuned on the OOF decisions themselves (optimistic reference): " + ", ".join(f"{m} tau {tau_oof[m]:.2f}" for m in models))
     print(fmt_table(rep_oof))
     for name in rep:
@@ -354,7 +369,21 @@ def main():
             print(f"  {name:<16} per dataset AUC: " + "  ".join(f"{d} {v['auc']:.3f} (n {v['n']})" for d, v in bd.items()))
     json.dump({"args": vars(a), "folds": [f for f, _, _ in folds], "report": rep, "taus": tau_final, "report_oof_tau": rep_oof, "tau_oof": tau_oof},
               open(os.path.join(a.out, "report.json"), "w"), indent=1, default=float)
-    open(os.path.join(a.out, "report.md"), "w").write(fmt_table(rep) + "\n\nOOF-tuned thresholds (optimistic):\n" + fmt_table(rep_oof) + "\n")
+    if a.curves and folds:
+      try:
+        json.dump(curves, open(os.path.join(a.out, "curves.json"), "w"), indent=1, default=float)
+        np.savez_compressed(os.path.join(a.out, "oof_scores.npz"), y=ev.y, pair_dec=ev.pair_dec, eval_dec=all_ids, fold=pair_fold.astype(str),
+                            bucket=ev.bucket[ev.pair_dec].astype(str), dataset=ev.dataset[ev.pair_dec].astype(str), clip=ev.clip[ev.pair_dec].astype(str),
+                            **{f"score_{k}": np.asarray(v, np.float32) for k, v in scores.items()}, **{f"soft_{m}": oof_soft[m] for m in models},
+                            tau=np.array([tau_final[m] for m in models]), models=np.array(models))
+        print(f"saved curves.json + oof_scores.npz under {a.out}")
+      except Exception as e:                     # never lose the report because of the extra outputs
+        import traceback; traceback.print_exc(); print(f"WARNING: saving curves / OOF scores failed: {e}")
+    if folds:
+        open(os.path.join(a.out, "report.md"), "w").write(fmt_table(rep) + "\n\nOOF-tuned thresholds (optimistic):\n" + fmt_table(rep_oof) + "\n")
+    else:
+        open(os.path.join(a.out, "report.md"), "w").write(f"--final-only: no held-out evaluation of {', '.join(models)} (trained on every clip). "
+                                                          "Run the same arguments without --final-only for out-of-fold numbers.\n\nRule baselines on the same decisions:\n" + fmt_table(rep) + "\n")
     if a.final or a.final_only:
         pca_name = os.path.basename(a.appe_pca)
         if os.path.isfile(a.appe_pca) and os.path.abspath(a.appe_pca) != os.path.abspath(os.path.join(a.out, pca_name)):
@@ -374,7 +403,7 @@ def main():
         print(f"final models saved under {a.out}")
 
 
-def train_union(m, stores, dec_ids_by_keying, device, a):
+def train_union(m, stores, dec_ids_by_keying, device, a, on_epoch=None):
     """Train one model on the decisions of several keyings (alternating batches)."""
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     model = MODELS[m]().to(device); new_head = NewHead().to(device)
@@ -396,7 +425,23 @@ def train_union(m, stores, dec_ids_by_keying, device, a):
             opt.zero_grad(); l.backward(); torch.nn.utils.clip_grad_norm_(params, 5.0); opt.step(); sched.step(); tot += l.item()
         if a.verbose and (ep % 10 == 0 or ep == a.epochs - 1):
             print(f"      {m} epoch {ep}: loss {tot / max(1, len(batches)):.4f}")
+        if on_epoch is not None:
+            on_epoch(ep, tot / max(1, len(batches)), model, new_head)
     return model, new_head
+
+
+@torch.no_grad()
+def eval_curve_point(m, model, new_head, store, dec_ids, device, a, bs=256):
+    """Decision-CE loss and pair AUC / AP of the current weights on dec_ids (monitoring only, never used for model selection)."""
+    model.eval(); need = NEEDS[m]; tot, nb = 0.0, 0
+    for i in range(0, len(dec_ids), bs):
+        b = store.batch(np.asarray(dec_ids[i:i + bs]), need, device); logit = model(b)
+        l = decision_ce(logit, b["y"], b["group"], new_head(b["qfeat"])) if a.loss == "ce" else pair_bce(logit, b["y"], 2.0)
+        tot += float(l); nb += 1
+    pp, _, _ = predict(m, model, new_head, store, dec_ids, device)
+    mask = np.isin(store.pair_dec, dec_ids) & (store.y >= 0); auc, apv = auc_ap(store.y[mask], pp[mask])
+    model.train()
+    return dict(loss=tot / max(1, nb), auc=auc, ap=apv)
 
 
 if __name__ == "__main__":

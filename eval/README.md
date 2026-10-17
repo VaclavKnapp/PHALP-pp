@@ -12,10 +12,12 @@ Everything here runs from the repository root as `python -m eval.<module>`. Two 
 | module | purpose |
 |---|---|
 | `eval.metrics` | IDF1 / MOTA / IDs / FP / FN (motmetrics) for one prediction / GT pair; match criteria `iou`, `iob_gt` (face / upper-body GT inside a body box: Hannah), `iob_head`; the **strict GT-only protocol** (`--gt-only-strict`); optional overlay video |
-| `eval.run_benchmark` | runs one tracker row (PHALP++ variants through `track.py`, baselines through `baselines/run_<name>.py`) on every clip of a split, one job per clip on a GPU pool, and scores each clip (plain, strict, head-zone strict) |
+| `eval.run_benchmark` | runs one tracker row (`--row ours`, baselines, the paper ablation rows `abl_*` on split `abl_tbbt`) (PHALP++ variants through `track.py`, baselines through `baselines/run_<name>.py`) on every clip of a split, one job per clip on a GPU pool, and scores each clip (plain, strict, head-zone strict) |
 | `eval.longrange_metrics` | re-entry recall after >= 1 / 5 / 30 s absences and across shot cuts, identity consistency vs. temporal distance, fragments per identity, purity |
 | `eval.trackeval_bridge` | HOTA / DetA / AssA / IDF1 / MOTA with the official TrackEval code (per clip and pooled per dataset); test-server export |
 | `eval.strict_variants` | strict IDF1 of several rows under three aggregation rules (per-clip mean, mean over clips with >= N labels, pooled) |
+| `eval.horizon` | strict IDF1 / IDP / IDR as a continuous function of the evaluation window, from windows of the full-episode runs (paper figure on TBBT); the whole-episode window reproduces `eval.json` |
+| `eval.paper_figures` | the paper tables (strict IDF1 with 95 % clip-bootstrap intervals, IDP / IDR / ID switches, Titanic by length, ablation with paired intervals) and figures |
 | `eval.report` | the benchmark tables (per family: IDF1 / IDs first, strict metrics for the long-range sets, HOTA, long-range metrics) |
 | `eval.datasets` | data layout, split loading, `resolve(clip) -> (source, gt_pkl, match_mode)` |
 | `eval.prepare.*` | dataset preparation (below) |
@@ -30,6 +32,7 @@ TrackEval is not on PyPI; install the commit used for the paper in the evaluatio
 | `bench_paper` | 142 | main benchmark: Hannah (75 whole-film windows of 20/10/5/2/1 min over the first 40 min of the film + 6 test / 2 long focal-character clips), TBBT (34: s01e04 / s01e06 full episodes, 2- and 5-min windows, 3-min clips), DanceTrack val (25) |
 | `bench_titanic80` | 80 | out-of-distribution film: Titanic with MovieNet identity labels, 3 x 30 + 10 x 10 + 30 x 5 + 37 x 1 min |
 | `bench_pt21` | 170 | PoseTrack21 MOT-task validation |
+| `abl_tbbt` | 34 | ablation: the TBBT clips of `bench_paper` |
 | `train_v2` | 307 | training data of the memory reader (Hannah whole-film training clips, TBBT s01e01/e02, PoseTrack18 train, DanceTrack / SportsMOT train, MOT17 / MOT20 first halves, PersonPath22 train, CHIRLA train, AVA) |
 | `val_v2` | 41 | held-out slice of the training side, used only to select the configuration |
 

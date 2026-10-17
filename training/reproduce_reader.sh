@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Retrain the released PHALP++ memory reader (bank_attn.pt + appe_pca_clipreid.npz) end to end.  See training/README.md.
-#   GPUS=0,1,2,3 bash training/reproduce_reader.sh [step ...]      steps: collect seqs reid pca train install (default: all)
+#   GPUS=0,1,2,3 bash training/reproduce_reader.sh [step ...]      steps: collect seqs reid pca train install cv (default: all but cv)
 # Needs the training-side datasets under $PHALPPP_DATA (eval/README.md) and the model weights (scripts/download_weights.py).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -32,6 +32,11 @@ for step in $STEPS; do
     install)   # 6. use it: configs/phalppp.yaml reads $PHALPPP_CACHE/phalppp/{bank_attn.pt,appe_pca_clipreid.npz}
       echo "trained reader: $A/final/bank_attn.pt (+ appe_pca_clipreid.npz next to it)"
       echo "run with:  python track.py --video <clip> armem.model=$A/final/bank_attn.pt armem.appe_pca=$A/final/appe_pca_clipreid.npz" ;;
+    cv)        # 5b. held-out (leave-one-dataset-out) evaluation of the recipe + training / performance curves for the supplement
+      python -m training.train_armem --models bank_attn --loss ce --folds dataset --fold-datasets hannah,tbbt,chirla,personpath \
+        --vcut 1.0 --eval mem --epochs 12 --gt-keep-frac 0.25 --syn-gaps 8 --split train_v2,val_v2 --curves \
+        --seqs "$A/seqs_clipreid" --appe-pca "$A/appe_pca_clipreid.npz" --out "$A/final_cv"
+      python -m training.plot_curves --cv "$A/final_cv" ;;
     *) echo "unknown step $step"; exit 2 ;;
   esac
 done

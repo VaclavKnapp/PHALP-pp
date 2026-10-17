@@ -4,7 +4,8 @@
   "val_v2": "held-out slice of the training side, used only to choose the configuration (Hannah 1 clip, TBBT s01e03, PoseTrack18 / DanceTrack / SportsMOT / PersonPath22 train sequences, CHIRLA 2 cameras)",
   "bench_paper": "main paper benchmark: Hannah (whole-film first 40 min as 20/10/5/2/1-min windows + the 6 test / 2 long focal-character clips), TBBT (s01e04 / s01e06: full episodes, 2- and 5-min windows, 3-min clips), DanceTrack val",
   "bench_titanic80": "out-of-distribution film: 80 Titanic windows with MovieNet identity labels (3 x 30, 10 x 10, 30 x 5, 37 x 1 min)",
-  "bench_pt21": "PoseTrack21 MOT-task validation sequences (170)"
+  "bench_pt21": "PoseTrack21 MOT-task validation sequences (170)",
+  "abl_tbbt": "ablation (Table 4): the 34 TBBT clips of bench_paper; benchmark data, never used for training or selection"
  },
  "train_v2": [
   "ava/1j20qq1JyX4_t1620",
@@ -755,5 +756,41 @@
   "pt21/024593_mpii_test",
   "pt21/024621_mpii_test",
   "pt21/024907_mpii_test"
+ ],
+ "abl_tbbt": [
+  "tbbt/s01e04_full",
+  "tbbt/s01e04_m00",
+  "tbbt/s01e04_m17",
+  "tbbt/s01e04_w02_00",
+  "tbbt/s01e04_w02_01",
+  "tbbt/s01e04_w02_02",
+  "tbbt/s01e04_w02_03",
+  "tbbt/s01e04_w02_04",
+  "tbbt/s01e04_w02_05",
+  "tbbt/s01e04_w02_06",
+  "tbbt/s01e04_w02_07",
+  "tbbt/s01e04_w02_08",
+  "tbbt/s01e04_w02_09",
+  "tbbt/s01e04_w05_00",
+  "tbbt/s01e04_w05_01",
+  "tbbt/s01e04_w05_02",
+  "tbbt/s01e04_w05_03",
+  "tbbt/s01e06_full",
+  "tbbt/s01e06_m00",
+  "tbbt/s01e06_m17",
+  "tbbt/s01e06_w02_00",
+  "tbbt/s01e06_w02_01",
+  "tbbt/s01e06_w02_02",
+  "tbbt/s01e06_w02_03",
+  "tbbt/s01e06_w02_04",
+  "tbbt/s01e06_w02_05",
+  "tbbt/s01e06_w02_06",
+  "tbbt/s01e06_w02_07",
+  "tbbt/s01e06_w02_08",
+  "tbbt/s01e06_w02_09",
+  "tbbt/s01e06_w05_00",
+  "tbbt/s01e06_w05_01",
+  "tbbt/s01e06_w05_02",
+  "tbbt/s01e06_w05_03"
  ]
 }

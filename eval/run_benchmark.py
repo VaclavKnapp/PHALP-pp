@@ -11,7 +11,7 @@ Rows (the paper's comparison; PHALP++ rows run ``track.py`` with ``configs/phalp
     noarmem     PHALP++ without the learned memory reader (PHALP++'s hand-set memory rule)
     face        PHALP++ with the face cue in the association but no memory bank (phalp.mode=face)
     vanilla     original PHALP (phalp.mode=vanilla) with the same detector, shot detector and minimum person size
-    abl_*       test-time cue ablations of ours (no face / no body appearance / no pose / no location / no depth / no 3-D)
+    abl_*       paper ablation (split abl_tbbt): w/o 3D appearance / 3D pose / location / nearness; memory bank w/o face / body appearance
     <adapter>   any baselines/run_<adapter>.py (memotr, sambamotr, motip, sam3_gtinit, sam21_gtinit, ...), or an Ultralytics
                 tracker through baselines/run_ultra_tracker.py (bytetrack, botsort, botsort_reid, ocsort, deepocsort, tracktrack)
 
@@ -31,8 +31,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CONFIG = os.path.join(ROOT, "configs", "phalppp.yaml")
 RUNS = work_dir("runs"); RESULTS_CSV = os.path.join(RUNS, "results.csv")
 FIELDS = ["time", "variant", "split", "clip", "frames", "sec_per_frame", "loop_sec_per_frame",
-          "IDF1", "MOTA", "IDs", "FP", "FN", "Prec", "Recall",
-          "IDF1_strict", "MOTA_strict", "IDs_strict", "FP_strict", "FN_strict", "Prec_strict", "Recall_strict", "kept_tracks", "total_tracks",
+          "IDF1", "IDP", "IDR", "MOTA", "IDs", "FP", "FN", "Prec", "Recall",
+          "IDF1_strict", "IDP_strict", "IDR_strict", "MOTA_strict", "IDs_strict", "FP_strict", "FN_strict", "Prec_strict", "Recall_strict", "kept_tracks", "total_tracks",
           "IDF1_head", "MOTA_head", "IDs_head", "FP_head", "FN_head", "overrides"]
 NO_MEMORY_READER = ["armem.model=null"]
 ROWS = {   # name: (config file or None, overrides)
@@ -41,12 +41,14 @@ ROWS = {   # name: (config file or None, overrides)
     "face":        (DEFAULT_CONFIG, NO_MEMORY_READER + ["appearance.name=hmar", "memory.reid_use_appe=false", "phalp.mode=face"]),
     "vanilla":     (None, ["phalp.mode=vanilla", "detector.name=yolo11x_seg", "detector.contain_nms=0.8", "shots.name=transnetv2",
                            "memory.save_diag=false", "phalp.small_w=24", "phalp.small_h=48", "render.enable=false"]),
-    "abl_noface":  (DEFAULT_CONFIG, ["face.quality_threshold=1.01", "face.tau_q_strong=1.02", "armem.drop=face"]),    # no face anywhere
-    "abl_noappe":  (DEFAULT_CONFIG, ["phalp.beta_appe=0", "memory.appe_sim_threshold=1.01", "armem.drop=appe"]),      # no body appearance
-    "abl_nopose":  (DEFAULT_CONFIG, ["phalp.beta_pose=0"]),
-    "abl_noloc":   (DEFAULT_CONFIG, ["phalp.beta_loc=1000000"]),
-    "abl_nodepth": (DEFAULT_CONFIG, ["phalp.beta_near=1000000"]),
-    "abl_no3d":    (DEFAULT_CONFIG, ["phalp.beta_pose=0", "phalp.beta_near=1000000"]),
+    # paper ablation (Table 4, split abl_tbbt): one association cue or one memory-bank cue removed from the full model
+    "abl_noappe3d":  (DEFAULT_CONFIG, ["phalp.beta_appe=0"]),                              # w/o 3D appearance (HMAR) in the association cost
+    "abl_nopose":    (DEFAULT_CONFIG, ["phalp.beta_pose=0"]),                              # w/o 3D pose
+    "abl_noloc":     (DEFAULT_CONFIG, ["phalp.beta_loc=1e9"]),                             # w/o location
+    "abl_nonear":    (DEFAULT_CONFIG, ["phalp.beta_near=1e9"]),                            # w/o nearness (depth)
+    "abl_memnoface": (DEFAULT_CONFIG, ["memory.face_sim_threshold=2", "memory.reid_face_sim_threshold=2",
+                                       "memory.merge_young_tracks=false", "armem.drop=face"]),  # memory bank w/o face
+    "abl_memnoappe": (DEFAULT_CONFIG, ["appearance.tau_appe=2", "memory.reid_use_appe=false", "armem.drop=appe"]),  # memory bank w/o body appearance
 }
 ULTRA_RUNNERS = ("bytetrack", "botsort", "botsort_reid", "ocsort", "deepocsort", "tracktrack")
 GT_INIT_RUNNERS = ("sam3_gtinit", "sam21_gtinit")      # oracle initialisation: the adapter reads the GT boxes of each identity's first appearance
@@ -83,8 +85,8 @@ def score(pred, gt, match_mode):
     # _head: strict protocol under the head-zone criterion (iob_head) on every family, as in the paper tables
     for tag, mm, strict in (("", match_mode, False), ("_strict", match_mode, True), ("_head", "iob_head", True)):
         d = E.evaluate(pred, gt, iou_th=0.5, match_mode=mm, gt_only_strict=strict)
-        for k in ("IDF1", "MOTA", "IDs", "FP", "FN", "Prec", "Recall"):
-            if not (tag == "_head" and k in ("Prec", "Recall")):
+        for k in ("IDF1", "IDP", "IDR", "MOTA", "IDs", "FP", "FN", "Prec", "Recall"):
+            if not (tag == "_head" and k in ("IDP", "IDR", "Prec", "Recall")):
                 res[k + tag] = d[k]
         if tag == "_strict":
             res["kept_tracks"], res["total_tracks"] = d.get("pred_kept_tracks"), d.get("pred_total_tracks")
