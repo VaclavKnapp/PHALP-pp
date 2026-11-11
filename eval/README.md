@@ -17,6 +17,7 @@ Everything here runs from the repository root as `python -m eval.<module>`. Two 
 | `eval.trackeval_bridge` | HOTA / DetA / AssA / IDF1 / MOTA with the official TrackEval code (per clip and pooled per dataset); test-server export |
 | `eval.strict_variants` | strict IDF1 of several rows under three aggregation rules (per-clip mean, mean over clips with >= N labels, pooled) |
 | `eval.horizon` | strict IDF1 / IDP / IDR as a continuous function of the evaluation window, from windows of the full-episode runs (paper figure on TBBT); the whole-episode window reproduces `eval.json` |
+| `eval.sensitivity` | hyperparameter sensitivity study: the released configuration with one hyperparameter moved below / above its value (reader acceptance, face / appearance thresholds, face weight, young-track threshold, exclusive margin, shot threshold, retirement time) on six 2-minute TBBT windows; `run`, then `report` |
 | `eval.paper_figures` | the paper tables (strict IDF1 with 95 % clip-bootstrap intervals, IDP / IDR / ID switches, Titanic by length, ablation with paired intervals) and figures |
 | `eval.report` | the benchmark tables (per family: IDF1 / IDs first, strict metrics for the long-range sets, HOTA, long-range metrics) |
 | `eval.datasets` | data layout, split loading, `resolve(clip) -> (source, gt_pkl, match_mode)` |

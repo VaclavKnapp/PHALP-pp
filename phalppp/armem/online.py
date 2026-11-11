@@ -26,6 +26,9 @@ from .model import MODELS, NEEDS, NewHead
 from .pca import AppePCA
 
 log = logging.getLogger(__name__)
+# Sensitivity study only: ARMEM_TAU_FACE_CUT / ARMEM_TAU_FACE_REID / ARMEM_TAU_APPE_CUT move the rule thresholds of the gate
+# (the reader's input keeps the trained rule definition).  Unset = the released behaviour.
+_SENS = {k: float(os.environ[e]) for k, e in (("cut", "ARMEM_TAU_FACE_CUT"), ("reid", "ARMEM_TAU_FACE_REID"), ("appe", "ARMEM_TAU_APPE_CUT")) if os.environ.get(e)}
 S_RULE_ACCEPT = -0.9                                                   # seqdata rule score: face accepted >= 0, appearance fallback in [-1, -0.5]
 
 
@@ -199,6 +202,14 @@ class ARMemScorer:
                 h["rule"] = -3.0
             hand[i] = [h[k] for k in S.HAND_FEATS]                      # the model's input keeps the trained rule definition
             gate = h["rule"]
+            if _SENS:                                                   # sensitivity study (eval/sensitivity.py): only the gate moves
+                g_tf = _SENS.get("cut" if is_cut else "reid", tau_f); g_ta = _SENS.get("appe", S.TAU_APPE_CUT)
+                if fe and fq >= tau_q:
+                    gate = h["face_max"] if h["face_max"] >= g_tf else -2.0 + h["face_max"]
+                elif is_cut and ae and h["appe_max"] >= g_ta:
+                    gate = -1.0 + 0.5 * h["appe_max"]
+                else:
+                    gate = -3.0
             if self.reid_appe_gate > 0 and not is_cut and gate <= S_RULE_ACCEPT and ae and h["appe_max"] >= self.reid_appe_gate:
                 gate = -1.0 + 0.5 * h["appe_max"]                       # appearance door for within-shot re-ids (as at cuts)
             f["rule"] = gate
