@@ -12,5 +12,6 @@ work/
 *.pth
 *.npz
 !tests/data/pdist_reference.npz
+!results/memory_reader/oof_scores.npz
 *.onnx
 *.mp4
