@@ -29,7 +29,3 @@ include = ["phalppp*"]
 
 [tool.setuptools.package-data]
 "phalppp.phalp" = ["configs/*.py"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = [".", "tests"]

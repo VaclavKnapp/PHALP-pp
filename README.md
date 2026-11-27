@@ -203,8 +203,6 @@ TransNetV2 pass but not model loading.
   - a face-only control
 
   Setup and licences are in `baselines/README.md`.
-- **`tests/`** has unit tests of the tracking core (`pytest`, CPU, no weights needed) and `tests/test_equivalence.py`.
-  The equivalence test checks that this release reproduces the research code's output exactly; see `VERIFICATION.md`.
 
 Ablation switches used in the paper stay in the configuration but are off in the released model:
 - `memx.*`: alternative memory designs;
@@ -227,7 +225,7 @@ phalppp/                  the package
   phalp/                  vendored PHALP base (HMAR, predictors, DeepSORT-style tracker, PHALP++ memory bank and face cue)
   third_party/            vendored CLIP-ReID image-encoder code (MIT)
 scripts/download_weights.py
-eval/  training/  baselines/  tests/
+eval/  training/  baselines/
 ```
 
 ## Licences
@@ -250,13 +248,6 @@ Commercial use needs replacements or separate licences for these components.
   author = {Knapp, V\'{a}clav and others},
   year   = {2026},
   note   = {PLACEHOLDER: update with the final venue / arXiv entry}
-}
-
-@inproceedings{rajasegaran2022tracking,
-  title     = {Tracking People by Predicting 3D Appearance, Location \& Pose},
-  author    = {Rajasegaran, Jathushan and Pavlakos, Georgios and Kanazawa, Angjoo and Malik, Jitendra},
-  booktitle = {CVPR},
-  year      = {2022}
 }
 ```
 
