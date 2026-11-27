@@ -70,9 +70,30 @@ All other ablation switches are kept and default to off.
 - More video and image extensions are accepted.
 - New CSV / JSON / box-video exports.
 
+## Offline mode
+
+`phalppp/offline.py` (`tracking_mode=offline`) is a port of the research module that produced the offline-clustering
+numbers of the supplement (`results/tables/offline_mode.md`). It was checked on stored predictions of the research
+runs: 38 benchmark clips (6 TBBT, 10 Hannah, 5 Titanic, 12 PoseTrack21, 5 DanceTrack) and 4 development clips, with
+260 face merges and 207 appearance attachments in total.
+
+- The identities formed are the same as those of the research module on all 42 clips, and the same as the id maps
+  stored by the benchmark study on the 38 benchmark clips.
+- The observed ids and boxes (`tracked_ids`, `tracked_bbox`, the fields the metrics read) are the same in every frame.
+- In the written file no frame has an id twice, `tracked_ids` equals the observed entries of `tid`, and every per-track
+  list keeps one entry per id.
+
+One end-to-end run (`track.py ... tracking_mode=offline offline.keep_online=true`, first 2400 frames of TBBT
+`s01e06_m00`, NVIDIA RTX A4500): 22 tracks became 16 identities. The clustered file is identical to
+`python -m phalppp.offline` applied to the kept online file, and `tracks.csv` holds the same ids and boxes.
+Online tracking is unchanged by the addition: on the first 400 frames of the same clip, the results of the repository
+before the change, of `tracking_mode=online` and of the online file kept by `tracking_mode=offline` are identical
+(`tests/test_equivalence.py`: 1993 track entries, 0 id-mismatch frames, all deviations 0.0).
+The benchmark tables of the offline mode were not recomputed with this repository; they come from the research module.
+
 ## Other checks
 
-- `pytest`: 61 unit tests of the tracking core pass on CPU without weights.
+- `pytest`: 68 unit tests pass on CPU without weights (61 of the tracking core, 7 of the offline clustering).
   - `test_pdist_regression` compares against a reference generated in an older torch/BLAS build. It now uses
     `rtol = 5e-4`, because the float32 pose distance differs by up to 1.2e-4 relative in this environment. That drift
     is identical for the research code in the same environment.

@@ -3,6 +3,10 @@
 # anything not listed keeps its default.  Override from the command line with `key=value`, e.g. device=cpu.
 device: cuda
 
+# online: causal tracking (the paper's main results).  offline: after tracking, split identities are merged by
+# clustering the finished tracks on their faces and appearance (phalppp/offline.py; options under `offline:`).
+tracking_mode: online
+
 phalp:
   mode: phalp_plus          # PHALP++: face identity + quality-aware memory bank + shot-aware association
   small_w: 24               # keep person boxes down to 24 x 48 px (base PHALP drops < 50 x 100)

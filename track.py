@@ -4,12 +4,15 @@
     python track.py --video path/to/video.mp4
     python track.py --video path/to/frames/ --output out/ --render
     python track.py --video clip.mp4 --config configs/phalppp.yaml --device cuda video.end_frame=300 detector.imgsz=1280
+    python track.py --video film.mp4 tracking_mode=offline      # after tracking, merge split identities (phalppp/offline.py)
 
 Writes to the output folder (default ``outputs/<video name>``):
     results/demo_<name>.pkl   full PHALP-format results (boxes, ids, masks, SMPL, faces, ...; see phalppp/export.py)
     tracks.csv / tracks.json  observed boxes per frame and track id (x, y, w, h in pixels)
     tracks.mp4                (--render) the input frames with track boxes and ids
 Trailing ``key=value`` arguments override config fields (see configs/phalppp.yaml and phalppp/tracker/config.py).
+``tracking_mode=online`` (default) is the causal tracker; with ``tracking_mode=offline`` the ids in all outputs are the clustered
+ones and ``results/demo_<name>_offline.json`` lists which online ids were merged.
 """
 import argparse
 import logging

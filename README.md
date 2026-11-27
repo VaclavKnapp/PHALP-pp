@@ -18,6 +18,9 @@ camera cuts and minutes-long absences, as in films, TV series and other edited f
 The pipeline runs online and frame by frame. The one exception is TransNetV2, which scores shot boundaries in a first
 pass over the frames.
 
+An optional **offline mode** (`tracking_mode=offline`) adds one step after tracking: the finished tracks are clustered
+on their faces and appearance, which merges identities that the online tracker split. See [Offline mode](#offline-mode).
+
 | stage | released configuration (`configs/phalppp.yaml`) |
 |---|---|
 | person detection | YOLO11x-seg @1024, score >= 0.3, containment NMS 0.8, boxes down to 24 x 48 px |
@@ -103,6 +106,44 @@ cfg = load_config("configs/phalppp.yaml", ["video.source=clip.mp4", "video.outpu
 rows = export.load_tracks(run_tracker(cfg))     # [{"frame", "track_id", "x", "y", "w", "h", "conf", "shot_cut"}, ...]
 ```
 
+### Offline mode
+
+```bash
+python track.py --video film.mp4 tracking_mode=offline                     # track, then merge split identities
+python -m phalppp.offline out/results/demo_film.pkl clustered.pkl          # the same step on an existing online result
+```
+
+The online tracker cannot go back: a person who is not recognised when they return keeps a second identity. On long
+edited video this is its main error. Once the video has ended, every track has all of its faces, and the split
+identities can be merged. `tracking_mode=offline` runs the online tracker unchanged and then clusters its tracks
+(`phalppp/offline.py`). No model is run again; the step takes seconds and reads only the results file.
+
+1. Each track with a usable face is described by the quality-weighted mean of its AdaFace embeddings. The two most
+   similar clusters are merged until no pair reaches a cosine of `offline.tau` (0.30).
+2. Two tracks seen as two separate boxes in more than `offline.co_frames` (20) frames are two people and are not
+   merged. The exception is a pair with nearly identical mean faces (`offline.hi`, 0.6) and a short overlap.
+3. A track without a usable face joins a face cluster when a track of that cluster, close in time, has the same
+   CLIP-ReID appearance (`offline.a_tau`, 0.8). `offline.appearance=false` turns this stage off.
+
+Tracks are never split and boxes do not change. A merged identity takes the smallest id of its tracks. All options are
+in `OfflineConfig` (`phalppp/tracker/config.py`); the defaults were chosen on clips outside the benchmarks.
+
+The appearance stage needs the CLIP-ReID memory features of the released configuration and the reader's PCA basis
+(`appe_pca_clipreid.npz`); without them only faces are used, and a log line says so. The results file is written a
+second time after clustering. `track.py --render` draws the merged ids; PHALP's own mesh renderer (`render.enable=true`)
+draws while tracking and shows the online ids.
+
+Strict IDF1 on the paper's benchmarks, online -> offline (full tables in
+[`results/tables/offline_mode.md`](results/tables/offline_mode.md)):
+
+| TBBT | Hannah | Titanic | DanceTrack | PoseTrack21 |
+|---|---|---|---|---|
+| 77.8 -> 93.2 | 78.2 -> 90.3 | 36.1 -> 64.3 | 59.6 -> 62.9 | 72.4 -> 71.4 |
+
+Use it for long edited video with visible faces. On PoseTrack21 (clips of a few seconds, small faces) it is slightly
+worse than the online tracker. It also makes mistakes of its own: on TBBT, 31 of the 222 merged identities contain
+tracks of two different labelled people. The numbers in the paper's main tables are from the online tracker.
+
 ### Outputs
 
 Written to the output folder:
@@ -114,6 +155,8 @@ Written to the output folder:
 | `results/demo_<name>.pkl` | the full PHALP-format result (joblib), described below |
 | `tracks.mp4` | with `--render`: the frames with boxes and track ids drawn on them |
 | `_DEMO/<name>/img/` | the extracted frames; you can delete them |
+| `results/demo_<name>_offline.json` | offline mode only: number of tracks and identities, the options used, and `identity_of` (online id -> merged id, for every track that was merged) |
+| `results/demo_<name>_online.pkl` | offline mode with `offline.keep_online=true`: the result of the online run before clustering |
 
 The `.pkl` maps every frame to a record with these fields:
 - `time`: frame index.
@@ -126,6 +169,10 @@ The `.pkl` maps every frame to a record with these fields:
 
 Ids are positive integers and stay the same for a person across the whole video. When PHALP++ later recognises a young
 track as an older identity, the frames already written are relabelled before the file is saved.
+
+In offline mode all files hold the merged ids. Each record of the `.pkl` also has `online_tid`, the ids of the online
+run in the order of `tid`. If two merged tracks are in the same frame, one entry is kept (the observed one; of two
+observed tracks, the one seen in more frames).
 
 Speed depends on the number of people and faces in view. For reference, a 1138 x 640 TV clip with one or two people ran
 at about 2.8 frames per second on a shared NVIDIA RTX PRO 4000 (Blackwell). That figure includes the one-off
@@ -174,6 +221,7 @@ configs/phalppp.yaml      the released configuration
 phalppp/                  the package
   paths.py                every on-disk location ($PHALPPP_CACHE, $PHALPPP_DATA, $PHALPPP_WORK)
   run.py, export.py       config loading / tracking entry point, CSV / JSON / video export
+  offline.py              offline mode: clustering of the finished tracks (tracking_mode=offline)
   tracker/                PHALP++ components: detectors, shots, faces, CLIP-ReID memory appearance, association extensions
   armem/                  learned memory reader (model, token builder, online scorer)
   phalp/                  vendored PHALP base (HMAR, predictors, DeepSORT-style tracker, PHALP++ memory bank and face cue)

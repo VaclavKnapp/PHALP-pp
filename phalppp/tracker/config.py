@@ -157,8 +157,30 @@ class ARMemConfig:
 
 
 @dataclass
+class OfflineConfig:
+    """Offline identity clustering after tracking (phalppp/offline.py); used only with ``tracking_mode=offline``.
+    The defaults are the released configuration (selected on clips outside the benchmark)."""
+    tau: float = 0.30                 # two clusters are merged while the cosine of their mean faces is at least this
+    q_min: float = 0.1                # faces below this quality do not enter a track's mean face
+    gamma: float = 1.0                # a face is weighted by quality ** gamma
+    co_iou: float = 0.2               # two tracks in one frame count as two people when their boxes overlap less than this (IoU)
+    co_frames: int = 20               # ... and a pair seen like that in more than this many frames is not merged,
+    hi: float = 0.6                   # unless the mean faces are nearly identical (cosine >= hi)
+    rho: float = 0.25                 # and the overlap is at most this fraction of the shorter cluster's length
+    appearance: bool = True           # tracks without a usable face join a face cluster by CLIP-ReID appearance
+    a_tau: float = 0.8                # appearance cosine (memory reader's PCA space) needed to join
+    a_margin: float = 0.1             # ... and the lead over the best match in any other cluster
+    a_window: int = 1000              # ... to a track of the cluster at most this many frames away
+    appe_pca: Optional[str] = None    # appearance PCA basis (None: armem.appe_pca, else $PHALPPP_CACHE/phalppp/appe_pca_clipreid.npz)
+    keep_online: bool = False         # keep the online results as results/<name>_online.pkl next to the clustered file
+
+
+@dataclass
 class PHALPPPConfig(FullConfig):
     base_tracker: str = "PHALPPP"
+    # online   causal tracking (the paper's main results)
+    # offline  online tracking, then split identities are merged by clustering the finished tracks (phalppp/offline.py)
+    tracking_mode: str = "online"
     detector: DetectorConfig = field(default_factory=DetectorConfig)
     shots: ShotConfig = field(default_factory=ShotConfig)
     facefix: FaceFixConfig = field(default_factory=FaceFixConfig)
@@ -166,3 +188,4 @@ class PHALPPPConfig(FullConfig):
     assoc: AssocConfig = field(default_factory=AssocConfig)
     memx: MemXConfig = field(default_factory=MemXConfig)
     armem: ARMemConfig = field(default_factory=ARMemConfig)
+    offline: OfflineConfig = field(default_factory=OfflineConfig)

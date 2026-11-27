@@ -8,6 +8,7 @@
 
 Rows (the paper's comparison; PHALP++ rows run ``track.py`` with ``configs/phalppp.yaml`` plus the row's overrides):
     ours        PHALP++ as released
+    ours_offline  PHALP++ in offline mode (tracking_mode=offline: the tracks of the online run are clustered after each clip)
     noarmem     PHALP++ without the learned memory reader (PHALP++'s hand-set memory rule)
     face        PHALP++ with the face cue in the association but no memory bank (phalp.mode=face)
     vanilla     original PHALP (phalp.mode=vanilla) with the same detector, shot detector and minimum person size
@@ -37,6 +38,7 @@ FIELDS = ["time", "variant", "split", "clip", "frames", "sec_per_frame", "loop_s
 NO_MEMORY_READER = ["armem.model=null"]
 ROWS = {   # name: (config file or None, overrides)
     "ours":        (DEFAULT_CONFIG, []),
+    "ours_offline": (DEFAULT_CONFIG, ["tracking_mode=offline"]),
     "noarmem":     (DEFAULT_CONFIG, NO_MEMORY_READER),
     "face":        (DEFAULT_CONFIG, NO_MEMORY_READER + ["appearance.name=hmar", "memory.reid_use_appe=false", "phalp.mode=face"]),
     "vanilla":     (None, ["phalp.mode=vanilla", "detector.name=yolo11x_seg", "detector.contain_nms=0.8", "shots.name=transnetv2",

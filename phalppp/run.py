@@ -31,13 +31,20 @@ def load_config(config_path: Optional[str] = DEFAULT_CONFIG, overrides: Iterable
 
 
 def run_tracker(cfg: DictConfig) -> str:
-    """Track ``cfg.video.source`` and return the path of the PHALP-format results pkl."""
+    """Track ``cfg.video.source`` and return the path of the PHALP-format results pkl.
+    With ``tracking_mode=offline`` the split identities of the finished run are then merged (phalppp/offline.py) and the
+    results file holds the clustered ids."""
     os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")     # third-party checkpoints (ultralytics, PHALP) on torch >= 2.6
+    mode = str(cfg.tracking_mode)
+    if mode not in ("online", "offline"):
+        raise ValueError(f"tracking_mode={mode!r}: expected 'online' or 'offline'")
     from phalppp.tracker.tracker import PHALPPP
-    log.info("PHALP++  mode=%s  detector=%s  shots=%s  face=%s/%s  appearance=%s  memory reader=%s",
-             cfg.phalp.mode, cfg.detector.name, cfg.shots.name, cfg.face.model_name, cfg.facefix.recognizer,
+    log.info("PHALP++  tracking=%s  mode=%s  detector=%s  shots=%s  face=%s/%s  appearance=%s  memory reader=%s",
+             mode, cfg.phalp.mode, cfg.detector.name, cfg.shots.name, cfg.face.model_name, cfg.facefix.recognizer,
              cfg.appearance.name, cfg.armem.model or "off")
     out = PHALPPP(cfg).track()
-    if isinstance(out, tuple):
-        return out[1]
-    return os.path.join(cfg.video.output_dir, "results", f"{cfg.track_dataset}_{cfg.video_seq}.pkl")
+    results, pkl = out if isinstance(out, tuple) else (None, os.path.join(cfg.video.output_dir, "results", f"{cfg.track_dataset}_{cfg.video_seq}.pkl"))
+    if mode == "offline":
+        from phalppp import offline
+        offline.apply_to_run(pkl, cfg, results)
+    return pkl

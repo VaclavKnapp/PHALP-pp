@@ -79,6 +79,16 @@ done
 python -m eval.strict_variants --prefix movienet/titanic_bench          # Titanic strict IDF1 aggregation rules
 ```
 
+**Offline mode** (`results/tables/offline_mode.md`). `--row ours_offline` tracks with `tracking_mode=offline`. To reuse the
+predictions of `--row ours` instead of tracking again, cluster each results file and score with `--rescore`:
+
+```bash
+R=$PHALPPP_WORK/runs
+(cd $R/ours && find . -name 'demo_*.pkl') | while read p; do
+  mkdir -p "$R/ours_offline/$(dirname "$p")" && python -m phalppp.offline "$R/ours/$p" "$R/ours_offline/$p"; done
+python -m eval.run_benchmark --row ours_offline --split bench_paper --rescore
+```
+
 Per-clip results land in `$PHALPPP_WORK/runs/<row>/<clip>/eval.json` (IDF1 / MOTA / IDs / FP / FN, `*_strict`, `*_head`), the tables
 in `$PHALPPP_WORK/reports/`. Long sequences are tracked in full (`--cap` only for quick iterations). Clips that already have an
 `eval.json` are skipped, so an interrupted run resumes; `--rescore` re-scores existing predictions without tracking.
