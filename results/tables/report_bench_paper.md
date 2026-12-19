@@ -1,54 +1,54 @@
 # Benchmark report: bench_paper (142/142 clips finished by every row)
 
-IDF1 and ID switches lead; Hannah / TBBT use the strict GT-only metrics (sparse labels: named characters only).
+IDF1 and ID switches lead; Hannah / TBBT / Titanic use the strict GT-only metrics (sparse labels: named characters only).
 
 
 ## 1. Long-range: strict IDF1 / strict ID switches
 
 | tracker | hannah IDF1 | hannah IDs | tbbt IDF1 | tbbt IDs |
 |---|---:|---:|---:|---:|
-| ours | nan | 2321 | 0.691 | 799 |
-| noarmem | nan | 1270 | 0.485 | 1883 |
-| face | nan | 1962 | 0.236 | 2502 |
-| vanilla | nan | 3615 | 0.210 | 3084 |
-| sam3_gtinit | nan | 371 | 0.613 | 311 |
-| memotr | nan | 1389 | 0.237 | 1232 |
-| sambamotr | nan | 851 | 0.245 | 817 |
-| motip | nan | 1630 | 0.241 | 1125 |
+| ours | 0.687 | 2321 | 0.691 | 799 |
+| noarmem | 0.643 | 1270 | 0.485 | 1883 |
+| face | 0.553 | 1962 | 0.236 | 2502 |
+| vanilla | 0.520 | 3615 | 0.210 | 3084 |
+| sam3_gtinit | 0.600 | 371 | 0.613 | 311 |
+| memotr | 0.491 | 1389 | 0.237 | 1232 |
+| sambamotr | 0.471 | 851 | 0.245 | 817 |
+| motip | 0.510 | 1630 | 0.241 | 1125 |
 
 ## 2. All families: IDF1 / IDs (IDs per 1k frames)
 
 | tracker | hannah | tbbt | dancetrack |
 |---|---:|---:|---:|
-| ours | nan / 3807 (11.9) | 0.548 / 1157 (6.1) | 0.600 / 2433 (95.4) |
-| noarmem | nan / 4563 (14.2) | 0.391 / 2823 (14.8) | 0.569 / 2939 (115.2) |
-| face | nan / 3702 (11.5) | 0.183 / 3353 (17.6) | 0.550 / 2443 (95.8) |
-| vanilla | nan / 5653 (17.6) | 0.164 / 4123 (21.6) | 0.462 / 3049 (119.5) |
-| sam3_gtinit | nan / 1290 (4.0) | 0.428 / 938 (4.9) | 0.772 / 1028 (40.3) |
+| ours | 0.547 / 3807 (11.9) | 0.548 / 1157 (6.1) | 0.600 / 2433 (95.4) |
+| noarmem | 0.516 / 4563 (14.2) | 0.391 / 2823 (14.8) | 0.569 / 2939 (115.2) |
+| face | 0.445 / 3702 (11.5) | 0.183 / 3353 (17.6) | 0.550 / 2443 (95.8) |
+| vanilla | 0.417 / 5653 (17.6) | 0.164 / 4123 (21.6) | 0.462 / 3049 (119.5) |
+| sam3_gtinit | 0.445 / 1290 (4.0) | 0.428 / 938 (4.9) | 0.772 / 1028 (40.3) |
 | memotr | 0.392 / 3221 (10.0) | 0.173 / 2885 (15.1) | 0.710 / 1134 (44.5) |
-| sambamotr | nan / 3165 (9.9) | 0.200 / 2378 (12.5) | 0.707 / 1600 (62.7) |
-| motip | nan / 5063 (15.8) | 0.192 / 4724 (24.7) | 0.737 / 2596 (101.8) |
+| sambamotr | 0.410 / 3165 (9.9) | 0.200 / 2378 (12.5) | 0.707 / 1600 (62.7) |
+| motip | 0.414 / 5063 (15.8) | 0.192 / 4724 (24.7) | 0.737 / 2596 (101.8) |
 
-## 3. Long-range metrics (Hannah, TBBT)
+## 3. Long-range metrics (Hannah, TBBT, Titanic)
 
-| tracker | family | re-entry >= 5 s | >= 30 s | across cuts | consistency 30-120 s | fragments / id | purity |
-|---|---|---:|---:|---:|---:|---:|---:|
-| ours | hannah | 0.411 | 0.170 | 0.806 | 0.457 | 2.61 | 0.958 |
-| ours | tbbt | 0.678 | 0.372 | 0.917 | 0.635 | 2.67 | 0.979 |
-| noarmem | hannah | 0.459 | 0.199 | 0.757 | 0.463 | 2.57 | 0.880 |
-| noarmem | tbbt | 0.510 | 0.193 | 0.754 | 0.392 | 3.71 | 0.935 |
-| face | hannah | 0.247 | 0.061 | - | 0.223 | 3.16 | 0.947 |
-| face | tbbt | 0.157 | 0.000 | - | 0.021 | 9.03 | 0.955 |
-| vanilla | hannah | 0.235 | 0.027 | - | 0.185 | 3.67 | 0.951 |
-| vanilla | tbbt | 0.126 | 0.000 | - | 0.010 | 10.38 | 0.958 |
-| sam3_gtinit | hannah | 0.564 | 0.319 | - | 0.551 | 2.03 | 0.886 |
-| sam3_gtinit | tbbt | 0.580 | 0.354 | - | 0.644 | 3.06 | 0.808 |
-| memotr | hannah | 0.201 | 0.023 | - | 0.116 | 3.74 | 0.898 |
-| memotr | tbbt | 0.203 | 0.009 | - | 0.018 | 8.89 | 0.842 |
-| sambamotr | hannah | 0.190 | 0.050 | - | 0.135 | 3.03 | 0.881 |
-| sambamotr | tbbt | 0.255 | 0.021 | - | 0.039 | 6.80 | 0.804 |
-| motip | hannah | 0.269 | 0.075 | - | 0.212 | 6.18 | 0.837 |
-| motip | tbbt | 0.249 | 0.029 | - | 0.062 | 9.98 | 0.779 |
+| tracker | family | re-entry >= 5 s | >= 30 s | consistency 30-120 s | fragments / id | purity |
+|---|---|---:|---:|---:|---:|---:|
+| ours | hannah | 0.411 | 0.170 | 0.457 | 2.61 | 0.958 |
+| ours | tbbt | 0.678 | 0.372 | 0.635 | 2.67 | 0.979 |
+| noarmem | hannah | 0.459 | 0.199 | 0.463 | 2.57 | 0.880 |
+| noarmem | tbbt | 0.510 | 0.193 | 0.392 | 3.71 | 0.935 |
+| face | hannah | 0.247 | 0.061 | 0.223 | 3.16 | 0.947 |
+| face | tbbt | 0.157 | 0.000 | 0.021 | 9.03 | 0.955 |
+| vanilla | hannah | 0.235 | 0.027 | 0.185 | 3.67 | 0.951 |
+| vanilla | tbbt | 0.126 | 0.000 | 0.010 | 10.38 | 0.958 |
+| sam3_gtinit | hannah | 0.564 | 0.319 | 0.551 | 2.03 | 0.886 |
+| sam3_gtinit | tbbt | 0.580 | 0.354 | 0.644 | 3.06 | 0.808 |
+| memotr | hannah | 0.201 | 0.023 | 0.116 | 3.74 | 0.898 |
+| memotr | tbbt | 0.203 | 0.009 | 0.018 | 8.89 | 0.842 |
+| sambamotr | hannah | 0.190 | 0.050 | 0.135 | 3.03 | 0.881 |
+| sambamotr | tbbt | 0.255 | 0.021 | 0.039 | 6.80 | 0.804 |
+| motip | hannah | 0.269 | 0.075 | 0.212 | 6.18 | 0.837 |
+| motip | tbbt | 0.249 | 0.029 | 0.062 | 9.98 | 0.779 |
 
 ## 4. Every metric per family
 
@@ -57,14 +57,14 @@ IDF1 and ID switches lead; Hannah / TBBT use the strict GT-only metrics (sparse 
 
 | tracker | IDF1 | IDs | IDs/1k | MOTA | Prec | Recall | FP | FN | HOTA | DetA | AssA | strict IDF1 | strict IDs | strict MOTA |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| ours | nan | 3807 | 11.9 | nan | nan | nan | 278331 | 16109 | - | - | - | nan | 2321 | nan |
-| noarmem | nan | 4563 | 14.2 | nan | nan | nan | 289814 | 16312 | - | - | - | nan | 1270 | nan |
-| face | nan | 3702 | 11.5 | nan | nan | nan | 279061 | 17277 | - | - | - | nan | 1962 | nan |
-| vanilla | nan | 5653 | 17.6 | nan | nan | nan | 283210 | 16454 | - | - | - | nan | 3615 | nan |
-| sam3_gtinit | nan | 1290 | 4.0 | nan | nan | nan | 846521 | 96327 | - | - | - | nan | 371 | nan |
-| memotr | 0.392 | 3221 | 10.0 | -inf | 0.633 | nan | 242463 | 50888 | - | - | - | nan | 1389 | nan |
-| sambamotr | nan | 3165 | 9.9 | nan | nan | nan | 160625 | 105474 | - | - | - | nan | 851 | nan |
-| motip | nan | 5063 | 15.8 | nan | nan | nan | 273943 | 46788 | - | - | - | nan | 1630 | nan |
+| ours | 0.547 | 3807 | 11.9 | 0.349 | 0.644 | 0.971 | 278331 | 16109 | - | - | - | 0.687 | 2321 | 0.880 |
+| noarmem | 0.516 | 4563 | 14.2 | 0.323 | 0.634 | 0.971 | 289814 | 16312 | - | - | - | 0.643 | 1270 | 0.645 |
+| face | 0.445 | 3702 | 11.5 | 0.345 | 0.643 | 0.968 | 279061 | 17277 | - | - | - | 0.553 | 1962 | 0.829 |
+| vanilla | 0.417 | 5653 | 17.6 | 0.334 | 0.640 | 0.970 | 283210 | 16454 | - | - | - | 0.520 | 3615 | 0.838 |
+| sam3_gtinit | 0.445 | 1290 | 4.0 | -0.868 | 0.397 | 0.809 | 846521 | 96327 | - | - | - | 0.600 | 371 | 0.342 |
+| memotr | 0.392 | 3221 | 10.0 | -inf | 0.633 | 0.909 | 242463 | 50888 | - | - | - | 0.491 | 1389 | 0.712 |
+| sambamotr | 0.410 | 3165 | 9.9 | 0.379 | 0.696 | 0.780 | 160625 | 105474 | - | - | - | 0.471 | 851 | 0.561 |
+| motip | 0.414 | 5063 | 15.8 | 0.223 | 0.609 | 0.898 | 273943 | 46788 | - | - | - | 0.510 | 1630 | 0.568 |
 
 ### tbbt (34 clips, 190911 frames)
 

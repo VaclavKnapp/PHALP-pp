@@ -27,7 +27,7 @@ the outputs are large and the labels come from licensed datasets; `eval/README.m
 | `tables/PAPER_TABLES.md` / `.json` | Table 1 strict IDF1 per dataset with intervals; Table 2 IDP / IDR / strict ID switches; Table 3 Titanic by clip length; Table 4 ablation |
 | `tables/FINAL_TABLES.md` / `.json` | the same per family and per Titanic clip length, plus Titanic pooled IDF1 / IDP / IDR |
 | `tables/STRICT_VARIANTS_titanic.md` | Titanic under three aggregation rules (all clips / clips with >= 50 boxes / pooled) |
-| `tables/report_<split>.md` / `.csv` | every metric per method and family: plain and strict IDF1 / MOTA / IDs, HOTA / DetA / AssA (TrackEval), long-range metrics |
+| `tables/report_<split>.md` / `.csv` | every metric per method and family: plain and strict IDF1 / MOTA / IDs, HOTA / DetA / AssA (TrackEval), long-range metrics (re-entry recall after absences of >= 5 s / >= 30 s, identity consistency over 30-120 s, fragments per identity, purity). Re-entry across shot cuts is in the paper's supplement ("Re-identification after an absence"); `eval.longrange_metrics` computes it for a new run |
 | `tables/offline_mode.md` | PHALP++ in offline mode (`tracking_mode=offline`): strict IDF1 / ID switches / HOTA online vs offline on every benchmark and on the longest clips, oracle merges as upper bounds, clustering statistics, face-threshold sweep |
 | `tables/sensitivity.md` / `.json` | hyperparameter sensitivity (`eval.sensitivity`): eight hyperparameters moved below / above their value on six 2-minute TBBT windows; strict IDF1 / MOTA / ID switches, HOTA / AssA / DetA |
 | `per_clip/<split>.csv` | one row per method and clip: frames, strict and plain IDF1 / IDP / IDR / IDs / MOTA / FP / FN / precision / recall, HOTA / DetA / AssA where TrackEval ran |

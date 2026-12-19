@@ -5,7 +5,8 @@ Needs: the rows below on bench_paper, bench_titanic80, bench_pt21 and the ablati
 $PHALPPP_WORK/figs/window_idf1.json from `python -m eval.horizon` for the time-horizon figure.
 Titanic = rule B (per-clip mean over clips with >= 50 labelled boxes, same clips for every tracker).
 95% CIs: percentile bootstrap over clips (2000 resamples, seed 0); ablation deltas are paired (same clips resampled)."""
-import json, math, os, re
+import argparse, json, math, os, re
+import sys
 from eval.datasets import load_splits, resolve
 from eval.metrics import _load_gt
 from phalppp.paths import work_dir
@@ -14,6 +15,8 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+if __name__ == "__main__":      # no options; --help prints the description above
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
 RUNS = work_dir("runs"); OUT = work_dir("reports", "paper"); os.makedirs(OUT, exist_ok=True)
 SPL = load_splits()
 ROWS = [("ours", "PHALP++ (ours)", "#d62728"), ("noarmem", "PHALP++ w/o memory model", "#ff9896"), ("face", "PHALP + face cue", "#9467bd"),
@@ -80,6 +83,8 @@ ax.grid(axis="x", visible=False); ax.legend(ncol=4, fontsize=7, loc="upper cente
 fig.tight_layout(); [fig.savefig(f"{OUT}/fig1_overview.{e}", bbox_inches="tight") for e in ("pdf", "png")]; plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 2: continuous horizon (TBBT full episodes)
+if not os.path.isfile(work_dir("figs", "window_idf1.json")):
+    sys.exit(f"{work_dir('figs', 'window_idf1.json')} not found: run `python -m eval.horizon` first (time-horizon figure)")
 W = json.load(open(work_dir("figs", "window_idf1.json")))["summary"]
 fig, ax = plt.subplots(figsize=(4.6, 3.2))
 for r, l, col in ROWS[::-1]:

@@ -9,12 +9,14 @@ distance, consistency across shot cuts, fragments per identity.  Companion to tr
 Definitions (all computed from the per-frame GT<->prediction matching of eval.metrics: Hungarian on the dataset's
 criterion, IoU >= 0.5 for box GT, inside-GT ratio >= 0.5 (iob_gt) for the Hannah face / upper-body boxes):
 * **re-entry event**: GT identity g is annotated at frame a, absent from the GT until frame b > a + 1 (gap = (b - a) / fps seconds),
-  or a shot cut lies between consecutive annotated frames a, b of g (a 'cut' event, whatever the gap).
+  or one or more shot cuts lie between consecutive annotated frames a, b of g (a 'cut' event, whatever the gap).
   p_before = the prediction id matched to g in the last matched annotated frame before the gap (within 10 annotated frames),
   p_after = the first matched prediction id after the gap (within 10 annotated frames).  The event is *scored* when both exist;
   success = same id; a failure is a 'new-born' (p_after never seen before b) or a 'stolen' id (an older track).
   **Re-entry recall@>=g s** = successes / scored events with gap >= g; reported for g in --gaps (default 1, 5, 30 s) and separately for
   events that span a shot cut (cuts come from the 'shot' field PHALP(++) writes per frame; shot_changes = cut detector output).
+  The paper's supplement scores every tracker on PHALP++'s cuts and reads the ids at least 8 frames away from a cut, because the
+  TBBT labels switch up to 8 frames off the video cut; without that guard the recall is about one point lower (TBBT: 80.5 vs 81.2).
 * **identity consistency vs. temporal distance**: for pairs of matched annotated frames of the same GT identity, the fraction with the
   same prediction id, binned by |t_i - t_j| in seconds ([0,1), [1,5), [5,30), [30,120), [120,inf)); up to 20k sampled pairs per identity.
   This is the temporal decomposition of association accuracy (AssA pools all temporal distances).
@@ -48,6 +50,19 @@ def load_shots(pred_pkl):
         return {}
 
 
+def shot_ids(shots):
+    """Shot index per frame number.  PHALP(++) writes ``shot`` = 1 on the first frame of a new shot and 0 elsewhere (a flag,
+    not an id), so the shot of a frame is the number of flagged frames up to and including it.  Empty when the tracker wrote
+    no shot field (no 'cut' events are scored then)."""
+    if not any(v is not None for v in shots.values()):
+        return {}
+    out, sid = {}, 0
+    for k in sorted(shots, key=_num):
+        sid += 1 if shots[k] else 0
+        out[_num(k)] = sid
+    return out
+
+
 def match_frames(gt, pred, mode, th):
     """-> {gt_id: [(frame_num, pred_id or None), ...] sorted}, {pred_id: Counter(gt_id)}, first-seen frame per pred id."""
     per_gt = defaultdict(list); purity = defaultdict(Counter); first_seen = {}
@@ -75,7 +90,7 @@ def match_frames(gt, pred, mode, th):
 
 def analyse(gt, pred, mode, th, fps, shots, gaps=(1.0, 5.0, 30.0), rng=np.random.default_rng(0)):
     per_gt, purity, first_seen = match_frames(gt, pred, mode, th)
-    shot_at = {_num(k): v for k, v in shots.items()}      # shot id per frame number (from the prediction pkl)
+    shot_at = shot_ids(shots)                             # shot index per frame number (from the prediction pkl)
     events = []
     for g, seq in per_gt.items():
         seq.sort(key=lambda x: x[0])

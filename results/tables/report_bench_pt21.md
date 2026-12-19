@@ -1,6 +1,6 @@
 # Benchmark report: bench_pt21 (170/170 clips finished by every row)
 
-IDF1 and ID switches lead; Hannah / TBBT use the strict GT-only metrics (sparse labels: named characters only).
+IDF1 and ID switches lead; Hannah / TBBT / Titanic use the strict GT-only metrics (sparse labels: named characters only).
 
 
 ## 1. Long-range: strict IDF1 / strict ID switches
@@ -29,10 +29,10 @@ IDF1 and ID switches lead; Hannah / TBBT use the strict GT-only metrics (sparse 
 | sambamotr | 0.687 / 512 (25.4) |
 | motip | 0.674 / 2152 (106.7) |
 
-## 3. Long-range metrics (Hannah, TBBT)
+## 3. Long-range metrics (Hannah, TBBT, Titanic)
 
-| tracker | family | re-entry >= 5 s | >= 30 s | across cuts | consistency 30-120 s | fragments / id | purity |
-|---|---|---:|---:|---:|---:|---:|---:|
+| tracker | family | re-entry >= 5 s | >= 30 s | consistency 30-120 s | fragments / id | purity |
+|---|---|---:|---:|---:|---:|---:|
 
 ## 4. Every metric per family
 

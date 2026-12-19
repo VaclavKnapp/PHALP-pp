@@ -5,7 +5,8 @@
       -> $PHALPPP_WORK/reports/report_<split>.md  +  .csv (one row per variant x family, all metrics)
 
 Per dataset family, over the clips EVERY listed variant finished (same clips for all rows):
-  IDF1 / MOTA / Prec / Recall   frame-weighted mean of the per-clip values (eval.metrics; iob_gt on Hannah, IoU elsewhere)
+  IDF1 / MOTA / Prec / Recall   frame-weighted mean of the per-clip values (eval.metrics; iob_gt on Hannah, IoU elsewhere); clips on
+                                which a metric is undefined (no labelled box) are left out of its mean
   IDs / FP / FN                 summed over clips; IDs/1k frames normalises for length
   *_strict                      GT-only strict versions (headline on the sparsely labelled long-range families Hannah, TBBT)
   HOTA / DetA / AssA            mean of the per-clip TrackEval values (trackeval.json, where trackeval_bridge.py ran)
@@ -47,7 +48,9 @@ def main():
         lr = jload(work_dir("longrange", f"{v}_{a.split}.json")) or {}
         for f in [x for x in ORDER if x in by] + sorted(set(by) - set(ORDER)):
             cs = by[f]; w = np.array([E[v][c]["frames"] for c in cs], float); W = w.sum()
-            wm = lambda k: float(np.sum([(E[v][c].get(k) or 0.0) * wi for c, wi in zip(cs, w)]) / W)
+            def wm(k):              # a clip without labelled boxes has NaN metrics: it is left out of the mean
+                x = np.array([E[v][c].get(k) or 0.0 for c in cs], float); ok = ~np.isnan(x)
+                return float((x[ok] * w[ok]).sum() / w[ok].sum()) if ok.any() else float("nan")
             sm = lambda k: int(np.sum([E[v][c].get(k) or 0 for c in cs]))
             r = dict(variant=names[v], family=f, clips=len(cs), frames=int(W),
                      IDF1=wm("IDF1"), IDs=sm("IDs"), IDs_per_1k=1000.0 * sm("IDs") / W, MOTA=wm("MOTA"), Prec=wm("Prec"), Recall=wm("Recall"), FP=sm("FP"), FN=sm("FN"),
