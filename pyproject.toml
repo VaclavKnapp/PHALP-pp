@@ -13,7 +13,7 @@ authors = [{ name = "Václav Knapp" }]
 dependencies = [
     "torch>=2.1", "torchvision", "numpy<2", "scipy", "scikit-learn", "opencv-python", "Pillow", "joblib", "dill", "PyYAML",
     "hydra-core>=1.3", "omegaconf>=2.3", "rich", "tqdm", "einops", "pycocotools", "smplx", "scenedetect", "av", "pandas",
-    "ultralytics>=8.3", "transnetv2-pytorch", "insightface", "onnxruntime-gpu", "transformers", "huggingface_hub", "safetensors",
+    "ultralytics>=8.3", "transnetv2-pytorch", "insightface", "onnxruntime-gpu", "transformers", "huggingface_hub", "safetensors", "fvcore",
 ]
 
 [project.optional-dependencies]
@@ -22,7 +22,9 @@ download = ["gdown", "requests"]
 ablations = ["timm"]
 
 [project.urls]
-Homepage = "https://github.com/REPLACE-ME/PHALPpp"
+Homepage = "https://phalp-plus-plus.github.io"
+Repository = "https://github.com/VaclavKnapp/PHALP-pp"
+Paper = "https://arxiv.org/abs/2612.04681"
 
 [tool.setuptools.packages.find]
 include = ["phalppp*"]

@@ -24,9 +24,10 @@ pandas==2.3.3
 # detection / shots / faces / re-id
 ultralytics==8.4.175             # AGPL-3.0, see THIRD_PARTY_NOTICES.md
 transnetv2-pytorch==1.0.5
-insightface==2.1
+insightface==2.1                  # depends on the CPU package onnxruntime, which shadows onnxruntime-gpu: see the note below
 onnxruntime-gpu==1.23.2          # or onnxruntime==1.23.2 on CPU-only machines
 transformers==4.46.3             # AdaFace (CVLface) loader
+fvcore==0.1.5.post20221221       # imported by the AdaFace (CVLface) model code
 huggingface_hub==0.36.2
 safetensors==0.8.0
 timm==1.0.30                     # only for the clip_b16 / dinov2 appearance ablations
@@ -37,9 +38,10 @@ requests==2.34.2
 motmetrics==1.4.0
 lap==0.5.13
 psutil==7.2.2
+# After installing, on a GPU machine: insightface pulls in the CPU build of ONNX Runtime, which replaces the GPU build's files.
+# Reinstall the GPU build alone so that face detection runs on the GPU:
+#   pip uninstall -y onnxruntime onnxruntime-gpu && pip install onnxruntime-gpu==1.23.2
 # Optional:
-#   chumpy        only to convert the official SMPL .pkl once (scripts/download_weights.py --smpl):
-#                 pip install --no-build-isolation git+https://github.com/mattloper/chumpy
 #   detectron2    only for detector.name=vitdet_h (PHALP's original detector) or ground-truth-box tracking:
 #                 pip install --no-build-isolation 'git+https://github.com/facebookresearch/detectron2.git'
 #   pytube        only to track YouTube links directly

@@ -791,7 +791,7 @@ class PHALP(nn.Module):
             # The SMPL body model is licence-gated (https://smpl.is.tue.mpg.de); it is never downloaded silently.
             raise FileNotFoundError(
                 f"SMPL model not found at {smpl_path}.  Register at https://smpl.is.tue.mpg.de, accept the licence and run "
-                f"`python scripts/download_weights.py --smpl /path/to/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl` "
+                f"`python scripts/download_weights.py --smpl /path/to/basicmodel_neutral_lbs_10_207_0_v1.1.0.pkl` "
                 f"(see README.md, 'Model weights').")
 
         additional_urls = additional_urls if additional_urls is not None else {}

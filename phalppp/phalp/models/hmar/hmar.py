@@ -37,7 +37,14 @@ class HMAR(nn.Module):
         self.encoding_head   = EncodingHead(cfg=self.cfg, img_H=img_H, img_W=img_W) 
 
         smpl_cfg             = {k.lower(): v for k,v in dict(cfg.SMPL).items()}
-        self.smpl            = SMPL(**smpl_cfg)
+        try:
+            self.smpl        = SMPL(**smpl_cfg)
+        except ModuleNotFoundError as e:
+            if (e.name or "").split(".")[0] != "chumpy":
+                raise
+            # the original SMPL pickle stores chumpy arrays; the release reads the plain copy written by download_weights.py
+            raise RuntimeError(f"The SMPL model under {cfg.SMPL.MODEL_PATH} is the original pickle with chumpy arrays. Convert it "
+                               f"once with `python -m scripts.download_weights --smpl <that file>` (see README.md, 'Model weights').") from e
         
         self.smpl_head       = SMPLHead(cfg, 
                                         input_dim=cfg.MODEL.SMPL_HEAD.IN_CHANNELS,

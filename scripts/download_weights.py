@@ -14,7 +14,7 @@ What is fetched, from where (each file stays under its own licence, see THIRD_PA
   adaface   CVLface AdaFace IR-101 WebFace12M            https://huggingface.co/minchul/cvlface_adaface_ir101_webface12m
   clip      OpenAI CLIP ViT-B/16                         https://openaipublic.azureedge.net/clip/models/...
   clipreid  CLIP-ReID ViT-B/16 SIE+OLP MSMT17            authors' Google Drive release (needs `pip install gdown`)
-  phalppp   PHALP++ memory reader + its appearance PCA   release assets of this repository (see PHALPPP_ASSETS below)
+  phalppp   PHALP++ memory reader + its appearance PCA   https://phalp-plus-plus.github.io/static/weights/
 TransNetV2 weights ship with the `transnetv2-pytorch` pip package.
 """
 from __future__ import annotations
@@ -33,12 +33,12 @@ from phalppp import paths
 
 PHALP_URL = "https://www.cs.utexas.edu/~pavlakos/phalp"
 # ---------------------------------------------------------------------------------------------------------------------
-# PHALP++ release assets.  PLACEHOLDER: fill in the public URLs of the two files below (e.g. GitHub release assets or a
-# Hugging Face repo) before publishing.  The sha256 sums are those of the files evaluated in the paper.
+# PHALP++ weights, served by the project page.  The sha256 sums are those of the files evaluated in the paper.
+PHALPPP_RELEASE = "https://phalp-plus-plus.github.io/static/weights"
 PHALPPP_ASSETS = {
-    "bank_attn.pt": ("https://REPLACE-ME/phalppp/bank_attn.pt",
+    "bank_attn.pt": (f"{PHALPPP_RELEASE}/bank_attn.pt",
                      "42685f4a75e2a30cb036dbad929c7d121e88bea65a1b9847f7ac4c5b3e505122"),
-    "appe_pca_clipreid.npz": ("https://REPLACE-ME/phalppp/appe_pca_clipreid.npz",
+    "appe_pca_clipreid.npz": (f"{PHALPPP_RELEASE}/appe_pca_clipreid.npz",
                               "bd4dee7d312fb0d60f3a258e0215629ca9bd15c7493b77ce3aaa7c25717f81ec"),
 }
 # ---------------------------------------------------------------------------------------------------------------------
@@ -95,9 +95,6 @@ def sha256(path, chunk=1 << 20):
 
 
 def fetch(url, dst):
-    if "REPLACE-ME" in url:
-        raise RuntimeError(f"no public URL configured for {os.path.basename(dst)} yet (PHALPPP_ASSETS in {__file__}); "
-                           f"use --from-local with a folder that contains it")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     tmp = dst + ".part"
     print(f"  downloading {url}")
@@ -133,23 +130,49 @@ def from_local(rel, roots):
     return None
 
 
-def install_smpl(src):
-    """Convert the licence-gated SMPL pkl (Python 2 pickle with chumpy arrays) into a plain Python 3 pickle of numpy /
-    scipy arrays, which is what smplx reads (so chumpy is needed only here, once)."""
-    import dill  # noqa: F401  (registers the reverse type map used below)
+class _ChumpyArray:
+    """Stand-in for chumpy.Ch while unpickling the official SMPL file: keeps the pickled state, whose ``x`` is the array."""
+
+    def __setstate__(self, state):
+        self.__dict__.update(state if isinstance(state, dict) else {})
+
+
+class _SMPLUnpickler(pickle.Unpickler):
+    def find_class(self, module, name):
+        return _ChumpyArray if module.split(".")[0] == "chumpy" else super().find_class(module, name)
+
+
+def load_smpl(src):
+    """-> (the model dict of an SMPL pkl with plain numpy / scipy arrays, whether the file stored chumpy arrays).
+    The official file is a Python 2 pickle in which some arrays are chumpy objects; their values are read from the pickled
+    state, so chumpy itself is not needed."""
     import numpy as np
-    dill._dill._reverse_typemap["ObjectType"] = object
-    try:
-        with open(src, "rb") as f:
-            data = pickle.load(f, encoding="latin1")
-    except ModuleNotFoundError as e:
-        raise RuntimeError("the official SMPL pkl stores chumpy arrays: "
-                           "`pip install --no-build-isolation git+https://github.com/mattloper/chumpy` and re-run") from e
-    data = {k: (np.array(v) if type(v).__module__.startswith("chumpy") else v) for k, v in data.items()}
+    with open(src, "rb") as f:
+        data = _SMPLUnpickler(f, encoding="latin1").load()
+    if not isinstance(data, dict) or "v_template" not in data:
+        raise RuntimeError(f"{src} is not an SMPL model pkl (expected the neutral model of 'SMPL for Python')")
+    had_chumpy = False
+    for k, v in list(data.items()):
+        if isinstance(v, _ChumpyArray):
+            if "x" not in v.__dict__:
+                raise RuntimeError(f"{src}: cannot read the chumpy object stored under {k!r}; use the neutral model of "
+                                   f"'SMPL for Python' from https://smpl.is.tue.mpg.de")
+            data[k] = np.array(v.__dict__["x"]); had_chumpy = True
+    return data, had_chumpy
+
+
+def install_smpl(src, link=False, convert_only=False):
+    """Install the licence-gated SMPL pkl as a plain Python 3 pickle of numpy / scipy arrays, which is what smplx reads.
+    ``convert_only`` (--from-local): a file that is already plain is copied / linked as it is."""
+    data, had_chumpy = load_smpl(src)
+    if convert_only and not had_chumpy:
+        place(src, paths.SMPL_PATH, link); return
     os.makedirs(os.path.dirname(paths.SMPL_PATH), exist_ok=True)
+    if os.path.lexists(paths.SMPL_PATH):
+        os.remove(paths.SMPL_PATH)                        # never write through a symlink into another cache
     with open(paths.SMPL_PATH, "wb") as f:
         pickle.dump(data, f)
-    print(f"  SMPL -> {paths.SMPL_PATH}")
+    print(f"  SMPL {'converted' if had_chumpy else 'copied'} -> {paths.SMPL_PATH}")
 
 
 def get_antelopev2(roots, link):
@@ -262,7 +285,7 @@ def main():
                 if args.smpl:
                     install_smpl(args.smpl)
                 elif not os.path.isfile(paths.SMPL_PATH) and (src := from_local("phalp/3D/models/smpl/SMPL_NEUTRAL.pkl", roots)):
-                    place(src, paths.SMPL_PATH, args.link)
+                    install_smpl(src, args.link, convert_only=True)     # an existing PHALP cache holds the chumpy pickle
                 status[g] = os.path.isfile(paths.SMPL_PATH)
                 if not status[g]:
                     print("  ! SMPL is licence-gated: register at https://smpl.is.tue.mpg.de, download the neutral model "

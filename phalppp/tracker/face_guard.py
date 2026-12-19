@@ -113,7 +113,12 @@ class StrictFaceExtractor(FaceExtractor):
                                    provider_options=opts, sess_options=so)
                 app.prepare(ctx_id=ctx, det_size=(det, det), det_thresh=th)
                 self._app = app
-                log.info("StrictFaceExtractor ready (model=%s, providers=%s, arena<=1.5GB)", self.cfg.model_name, providers[0])
+                sess = getattr(getattr(app, "det_model", None), "session", None)
+                used = sess.get_providers()[0] if sess is not None else providers[0]      # what ONNX Runtime really uses
+                log.info("StrictFaceExtractor ready (model=%s, providers=%s, arena<=1.5GB)", self.cfg.model_name, used)
+                if providers[0] == "CUDAExecutionProvider" and used != providers[0]:
+                    log.warning("face detection runs on %s, not on the GPU: onnxruntime has no usable CUDA provider. The CPU package "
+                                "'onnxruntime' (a dependency of insightface) shadows 'onnxruntime-gpu'; see README.md, 'Installation'.", used)
                 return
             except Exception as e:                      # ONNX CUDA initialisation failed (shared GPU): fall back
                 last = e; log.warning("face model init failed with %s (%s); trying the next provider", providers[0], str(e)[:120])

@@ -35,10 +35,11 @@ appearance:                 # CLIP-ReID (ViT-B/16, SIE+OLP, MSMT17) body feature
 
 memory:
   save_diag: false
-  reid_use_appe: true       # appearance-only re-identification allowed (the memory reader judges it)
+  reid_use_appe: true       # identities with only body appearance in memory stay candidates at re-identification: they
+                            # compete in the reader's softmax, but a link there still needs a face (appearance alone links only at cuts)
 
 assoc:
-  cut_margin: 0.10          # ratio test at cuts
+  cut_margin: 0.10          # ratio test at cuts; only used without the memory reader (armem.model=null)
   tai_iou: 0.5              # track-aware initialisation
 
 armem:                      # learned memory reader: PHALP++ rules gate, the reader ranks

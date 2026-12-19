@@ -1,5 +1,9 @@
 # PHALP++: Remembering Faces for Long-Range Human Tracking
 
+[Project page](https://phalp-plus-plus.github.io) | [Paper](https://arxiv.org/pdf/2612.04681) | [arXiv](https://arxiv.org/abs/2612.04681)
+
+Václav Knapp, Neerja Thakkar, Jitendra Malik
+
 PHALP++ tracks every person in a video and keeps their identity when they leave and come back: across occlusions,
 camera cuts and minutes-long absences, as in films, TV series and other edited footage. It extends the 3-D tracker
 [PHALP](https://github.com/brjathu/PHALP) (Rajasegaran et al., CVPR 2022) with:
@@ -9,7 +13,8 @@ camera cuts and minutes-long absences, as in films, TV series and other edited f
 2. **A quality-aware memory per track.** Each identity stores its best faces (up to 30) and recent body-appearance
    features (CLIP-ReID, up to 20). The memory is not overwritten when the person is out of view.
 3. **Shot-aware association.** Shots are found with TransNetV2. Within a shot, PHALP's 3-D appearance, pose and location
-   cost is used. At a cut, identities are matched by their memories, with a ratio test against the runner-up candidate.
+   cost is used. At a cut, identities are matched by their memories: a rule on face and appearance similarity decides
+   which links are admissible.
    Every frame, lost and retired identities can be re-identified, and young fragments can be merged back into an older
    identity.
 4. **A learned memory reader.** A small attention model (about 90k parameters) reads a candidate's whole memory bank and
@@ -28,25 +33,31 @@ on their faces and appearance, which merges identities that the online tracker s
 | 3-D person | PHALP's HMAR (SMPL pose, camera, UV-texture appearance) and its pose / location predictors |
 | faces | InsightFace antelopev2 detection + landmarks, AdaFace IR-101 (WebFace12M) embeddings, head-zone gate 0.45, exclusive admission margin 0.15 |
 | body appearance in memory | CLIP-ReID ViT-B/16 (SIE + OLP, MSMT17) |
-| association | PHALP cost within a shot, memory matching at cuts (ratio margin 0.10), track-aware initialisation (IoU 0.5), memory reader in rank mode (p >= 0.30) |
+| association | PHALP cost within a shot, memory matching at cuts and at re-identification, track-aware initialisation (IoU 0.5), memory reader in rank mode (p >= 0.30) |
 
 ## Installation
 
 Tested with Python 3.10, PyTorch 2.8 (CUDA 12.8) on Linux with an NVIDIA GPU.
 
 ```bash
-git clone <this repository> PHALPpp && cd PHALPpp
+git clone https://github.com/VaclavKnapp/PHALP-pp.git PHALPpp && cd PHALPpp
 python -m venv .venv && source .venv/bin/activate
 pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128   # pick your CUDA build
 pip install -r requirements.txt
+pip uninstall -y onnxruntime onnxruntime-gpu && pip install onnxruntime-gpu==1.23.2   # GPU machines, see below
 pip install -e .            # optional: makes `phalppp` importable from anywhere
 ```
 
-`requirements.txt` pins the exact versions used for the paper results. Two dependencies are optional:
-- **detectron2**: only for `detector.name=vitdet_h` (PHALP's original detector).
-- **chumpy**: only for the one-time SMPL conversion below.
+`requirements.txt` pins the exact versions used for the paper results.
 
-Install commands for both are in the comments of `requirements.txt`.
+**ONNX Runtime on the GPU:** `insightface` depends on the CPU package `onnxruntime`, which is installed next to
+`onnxruntime-gpu` and replaces its files, so face detection would silently run on the CPU. The `pip uninstall ... && pip
+install onnxruntime-gpu` line above leaves only the GPU build. The tracker logs the provider in use
+(`StrictFaceExtractor ready (... providers=CUDAExecutionProvider ...)`) and warns when it is not the GPU. On a CPU-only
+machine skip that line and install `onnxruntime==1.23.2` instead of `onnxruntime-gpu`.
+
+**detectron2** is optional: it is needed only for `detector.name=vitdet_h` (PHALP's original detector). The install
+command is in the comments of `requirements.txt`.
 
 **PyTorch >= 2.6 note:** `torch.load` defaults to `weights_only=True`, which rejects some third-party checkpoints. The
 release handles this itself: PHALP's HMAR and pose-predictor checkpoints are loaded with `weights_only=False`, and
@@ -69,16 +80,16 @@ python -m scripts.download_weights --verify             # compare sha256 with th
 | file(s) | source |
 |---|---|
 | PHALP / HMAR checkpoints and 3-D assets | PHALP's own download server (automatic) |
-| **SMPL neutral model** | **licence-gated**: register at <https://smpl.is.tue.mpg.de>, download "SMPL for Python" and pass the neutral `.pkl` with `--smpl`. It is converted once to a plain pickle; this step needs `chumpy`. |
+| **SMPL neutral model** | **licence-gated**: register at <https://smpl.is.tue.mpg.de>, download "SMPL for Python" (version 1.1.0) and pass the neutral `.pkl` with `--smpl`. It is converted once to a plain pickle (`chumpy` is not needed). |
 | YOLO11x-seg | Ultralytics GitHub release (automatic) |
 | InsightFace antelopev2 | InsightFace GitHub release (automatic) |
 | AdaFace IR-101 | Hugging Face `minchul/cvlface_adaface_ir101_webface12m` (automatic) |
 | CLIP ViT-B/16 | OpenAI (automatic) |
 | CLIP-ReID ViT-B/16 SIE+OLP MSMT17 | the CLIP-ReID authors' Google Drive (automatic with `gdown`; otherwise the script prints the link) |
-| **PHALP++ memory reader** `bank_attn.pt` + `appe_pca_clipreid.npz` | release assets of this repository: **the URLs in `scripts/download_weights.py` (`PHALPPP_ASSETS`) are placeholders until the weights are published** |
+| **PHALP++ memory reader** `bank_attn.pt` + `appe_pca_clipreid.npz` | the [project page](https://phalp-plus-plus.github.io) (automatic) |
 
 `--from-local DIR [--link]` copies or symlinks files from an existing folder laid out like the cache instead of
-downloading them. TransNetV2 weights come with the `transnetv2-pytorch` package.
+downloading them; an SMPL model found there (for example in a PHALP cache) is converted in the same way as with `--smpl`. TransNetV2 weights come with the `transnetv2-pytorch` package.
 
 ## Usage
 
@@ -208,7 +219,9 @@ Ablation switches used in the paper stay in the configuration but are off in the
 - `memx.*`: alternative memory designs;
 - `assoc.learned_model`: learned pairwise scorer;
 - `assoc.rescue_*`: 2-D rescue pass;
-- `appearance.name=hmar` and `armem.model=null`: the PHALP++ rule memory without the reader;
+- `armem.model=null`: PHALP++ without the memory reader (the paper's "w/o reader" row). The hand-set memory cost then
+  decides alone, with a ratio test against the runner-up candidate at cuts (`assoc.cut_margin`);
+- `appearance.name=hmar`: PHALP's texture code instead of CLIP-ReID in the memory;
 - `phalp.mode=vanilla|face`: base PHALP, or PHALP plus faces.
 
 ## Repository layout
@@ -243,11 +256,14 @@ Commercial use needs replacements or separate licences for these components.
 ## Citation
 
 ```bibtex
-@misc{knapp2026phalpplus,
-  title  = {Remembering Faces for Long-Range Human Tracking},
-  author = {Knapp, V\'{a}clav and others},
-  year   = {2026},
-  note   = {PLACEHOLDER: update with the final venue / arXiv entry}
+@misc{knapp2026rememberingfaceslongrangehuman,
+      title={Remembering Faces for Long-Range Human Tracking}, 
+      author={Václav Knapp and Neerja Thakkar and Jitendra Malik},
+      year={2026},
+      eprint={2612.04681},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.04681}, 
 }
 ```
 
@@ -256,3 +272,7 @@ Please also cite the components you use: CLIP-ReID, AdaFace, InsightFace (SCRFD)
 ## Results
 
 The paper's tables, per-clip metrics, dataset statistics and the memory reader's held-out evaluation are in [`results/`](results/README.md).
+
+The tracker is deterministic on one machine, but outputs are bit-identical only on the same GPU model and library
+versions. On another GPU, floating-point differences of the networks can flip a single association decision, which moves
+the score of an individual clip by a few points in either direction.
